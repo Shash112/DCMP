@@ -1,0 +1,1105 @@
+{
+  "source": "doc/PHASE_2_2_MILESTONE_C2_1B_FINAL_MAPPING_LOCK.md + P3-M3.1 S20 customer.domains.manage",
+  "generated_at": "2026-11-27",
+  "authority": "C2.1b final mapping lock; D-C21B-01..17; D-C21B-IMPL; P3-M3.1 Phase A (customer.domains.manage)",
+  "counts": {
+    "platform": 55,
+    "customer": 163,
+    "overall": 218
+  },
+  "canonical_sha256": "02dc3cb3dd03b3f7a0dd980853182dbbc068aa855d5bbd59a305c660017b51b4",
+  "platform": [
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_AUDITOR",
+      "permission_key": "platform.audit.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_AUDITOR",
+      "permission_key": "platform.dashboard.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_AUDITOR",
+      "permission_key": "platform.devices.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_AUDITOR",
+      "permission_key": "platform.licenses.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_AUDITOR",
+      "permission_key": "platform.monitoring.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_AUDITOR",
+      "permission_key": "platform.organizations.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_OPS_ADMIN",
+      "permission_key": "platform.audit.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_OPS_ADMIN",
+      "permission_key": "platform.dashboard.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_OPS_ADMIN",
+      "permission_key": "platform.device.logs.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_OPS_ADMIN",
+      "permission_key": "platform.devices.manage"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_OPS_ADMIN",
+      "permission_key": "platform.devices.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_OPS_ADMIN",
+      "permission_key": "platform.license.logs.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_OPS_ADMIN",
+      "permission_key": "platform.licenses.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_OPS_ADMIN",
+      "permission_key": "platform.logs.error.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_OPS_ADMIN",
+      "permission_key": "platform.logs.infrastructure.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_OPS_ADMIN",
+      "permission_key": "platform.logs.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_OPS_ADMIN",
+      "permission_key": "platform.monitoring.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_OPS_ADMIN",
+      "permission_key": "platform.organizations.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_OPS_ADMIN",
+      "permission_key": "platform.releases.manage"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_OPS_ADMIN",
+      "permission_key": "platform.support.manage"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.admins.manage"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.audit.export"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.audit.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.dashboard.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.device.logs.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.devices.manage"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.devices.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.license.logs.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.licenses.manage"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.licenses.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.logs.error.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.logs.infrastructure.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.logs.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.monitoring.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.organizations.create"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.organizations.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.organizations.suspend"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.organizations.update"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.plans.manage"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.releases.manage"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.security.manage"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.support.access.approve"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.support.access.request"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPER_ADMIN",
+      "permission_key": "platform.support.manage"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPPORT",
+      "permission_key": "platform.audit.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPPORT",
+      "permission_key": "platform.dashboard.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPPORT",
+      "permission_key": "platform.device.logs.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPPORT",
+      "permission_key": "platform.devices.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPPORT",
+      "permission_key": "platform.license.logs.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPPORT",
+      "permission_key": "platform.licenses.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPPORT",
+      "permission_key": "platform.logs.error.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPPORT",
+      "permission_key": "platform.logs.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPPORT",
+      "permission_key": "platform.monitoring.read"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPPORT",
+      "permission_key": "platform.support.access.request"
+    },
+    {
+      "namespace": "platform",
+      "role": "PLATFORM_SUPPORT",
+      "permission_key": "platform.support.manage"
+    }
+  ],
+  "customer": [
+    {
+      "namespace": "customer",
+      "role": "CHECKLIST_AUTHOR",
+      "permission_key": "customer.checklists.archive"
+    },
+    {
+      "namespace": "customer",
+      "role": "CHECKLIST_AUTHOR",
+      "permission_key": "customer.checklists.create"
+    },
+    {
+      "namespace": "customer",
+      "role": "CHECKLIST_AUTHOR",
+      "permission_key": "customer.checklists.publish"
+    },
+    {
+      "namespace": "customer",
+      "role": "CHECKLIST_AUTHOR",
+      "permission_key": "customer.checklists.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "CHECKLIST_AUTHOR",
+      "permission_key": "customer.checklists.update"
+    },
+    {
+      "namespace": "customer",
+      "role": "CHECKLIST_AUTHOR",
+      "permission_key": "customer.notifications.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "EMPLOYEE",
+      "permission_key": "customer.activity.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "EMPLOYEE",
+      "permission_key": "customer.assignments.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "EMPLOYEE",
+      "permission_key": "customer.audit.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "EMPLOYEE",
+      "permission_key": "customer.checklists.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "EMPLOYEE",
+      "permission_key": "customer.dashboard.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "EMPLOYEE",
+      "permission_key": "customer.inspection.evidence.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "EMPLOYEE",
+      "permission_key": "customer.inspection.evidence.upload"
+    },
+    {
+      "namespace": "customer",
+      "role": "EMPLOYEE",
+      "permission_key": "customer.inspections.execute"
+    },
+    {
+      "namespace": "customer",
+      "role": "EMPLOYEE",
+      "permission_key": "customer.inspections.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "EMPLOYEE",
+      "permission_key": "customer.inspections.submit"
+    },
+    {
+      "namespace": "customer",
+      "role": "EMPLOYEE",
+      "permission_key": "customer.issues.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "EMPLOYEE",
+      "permission_key": "customer.issues.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "EMPLOYEE",
+      "permission_key": "customer.notifications.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.activity.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.assets.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.assignments.cancel"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.assignments.create"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.assignments.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.assignments.update"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.audit.export"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.audit.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.checklists.archive"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.checklists.create"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.checklists.publish"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.checklists.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.checklists.update"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.dashboard.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.departments.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.domains.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.inspection.evidence.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.inspection.evidence.upload"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.inspections.approve"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.inspections.execute"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.inspections.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.inspections.reject"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.inspections.review"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.inspections.submit"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.issues.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.issues.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.issues.verify"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.license.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.locations.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.notifications.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.reports.export"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.reports.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.roles.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.schedules.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.settings.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.users.deactivate"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.users.invite"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.users.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_ADMIN",
+      "permission_key": "customer.users.update"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_AUDITOR",
+      "permission_key": "customer.activity.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_AUDITOR",
+      "permission_key": "customer.audit.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_AUDITOR",
+      "permission_key": "customer.checklists.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_AUDITOR",
+      "permission_key": "customer.dashboard.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_AUDITOR",
+      "permission_key": "customer.inspection.evidence.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_AUDITOR",
+      "permission_key": "customer.inspections.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_AUDITOR",
+      "permission_key": "customer.issues.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_AUDITOR",
+      "permission_key": "customer.license.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_AUDITOR",
+      "permission_key": "customer.notifications.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_AUDITOR",
+      "permission_key": "customer.reports.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.activity.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.assets.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.assignments.cancel"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.assignments.create"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.assignments.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.assignments.update"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.audit.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.checklists.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.dashboard.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.departments.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.inspection.evidence.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.inspection.evidence.upload"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.inspections.execute"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.inspections.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.inspections.submit"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.issues.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.issues.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.license.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.locations.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.notifications.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.reports.export"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.reports.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.roles.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.schedules.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.settings.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.users.deactivate"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.users.invite"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.users.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_MANAGER",
+      "permission_key": "customer.users.update"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.activity.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.assets.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.assignments.cancel"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.assignments.create"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.assignments.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.assignments.update"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.audit.export"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.audit.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.checklists.archive"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.checklists.create"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.checklists.publish"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.checklists.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.checklists.update"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.dashboard.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.departments.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.domains.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.inspection.evidence.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.inspection.evidence.upload"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.inspections.approve"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.inspections.execute"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.inspections.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.inspections.reject"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.inspections.reopen"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.inspections.review"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.inspections.submit"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.issues.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.issues.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.issues.verify"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.license.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.locations.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.notifications.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.reports.export"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.reports.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.roles.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.roles.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.schedules.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.settings.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.settings.update"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.users.deactivate"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.users.invite"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.users.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_OWNER",
+      "permission_key": "customer.users.update"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.activity.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.assignments.cancel"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.assignments.create"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.assignments.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.assignments.update"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.audit.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.checklists.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.dashboard.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.inspection.evidence.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.inspection.evidence.upload"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.inspections.approve"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.inspections.execute"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.inspections.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.inspections.reject"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.inspections.review"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.inspections.submit"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.issues.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.issues.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.issues.verify"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.license.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.notifications.manage"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.reports.export"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.reports.read"
+    },
+    {
+      "namespace": "customer",
+      "role": "ORG_SUPERVISOR",
+      "permission_key": "customer.schedules.manage"
+    }
+  ]
+}

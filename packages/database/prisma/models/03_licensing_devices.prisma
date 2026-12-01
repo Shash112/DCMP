@@ -1,0 +1,64 @@
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model customer_licenses {
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id  String           @db.Uuid
+  plan_id          String           @db.Uuid
+  license_key_hash String           @unique
+  status           String           @default("ACTIVE")
+  starts_at        DateTime         @db.Timestamptz(6)
+  ends_at          DateTime?        @db.Timestamptz(6)
+  created_at       DateTime         @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  organizations    organizations    @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  license_plans    license_plans    @relation(fields: [plan_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  license_events   license_events[]
+
+  @@unique([organization_id, id])
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model device_user_sessions {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id String         @db.Uuid
+  device_id       String         @db.Uuid
+  user_id         String         @db.Uuid
+  started_at      DateTime       @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  ended_at        DateTime?      @db.Timestamptz(6)
+  mobile_devices  mobile_devices @relation(fields: [organization_id, device_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  users           users          @relation(fields: [organization_id, user_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model license_events {
+  id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id   String            @db.Uuid
+  license_id        String            @db.Uuid
+  event_type        String
+  details           Json              @default("{}")
+  created_at        DateTime          @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  organizations     organizations     @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customer_licenses customer_licenses @relation(fields: [organization_id, license_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model mobile_devices {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id      String                 @db.Uuid
+  installation_id_hash String                 @unique
+  platform             String
+  app_version          String?
+  last_seen_at         DateTime?              @db.Timestamptz(6)
+  created_at           DateTime               @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  device_user_sessions device_user_sessions[]
+  organizations        organizations          @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  push_device_tokens   push_device_tokens[]
+  support_diagnostics  support_diagnostics[]
+  sync_logs            sync_logs[]
+  sync_operations      sync_operations[]
+
+  @@unique([organization_id, id])
+}

@@ -1,0 +1,257 @@
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model assets {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id String        @db.Uuid
+  location_id     String?       @db.Uuid
+  asset_tag       String
+  name            String
+  metadata        Json          @default("{}")
+  deleted_at      DateTime?     @db.Timestamptz(6)
+  created_at      DateTime      @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  organizations   organizations @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  locations       locations?    @relation(fields: [organization_id, location_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organization_id, asset_tag])
+  @@unique([organization_id, id])
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model departments {
+  id                              String                            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id                 String                            @db.Uuid
+  code                            String
+  name                            String
+  parent_id                       String?                           @db.Uuid
+  deleted_at                      DateTime?                         @db.Timestamptz(6)
+  created_at                      DateTime                          @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  organizations                   organizations                     @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  departments                     departments?                      @relation("departmentsTodepartments", fields: [organization_id, parent_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  other_departments               departments[]                     @relation("departmentsTodepartments")
+  teams                           teams[]
+  user_organizational_assignments user_organizational_assignments[]
+
+  @@unique([organization_id, code])
+  @@unique([organization_id, id])
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model locations {
+  id                              String                            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id                 String                            @db.Uuid
+  code                            String
+  name                            String
+  parent_id                       String?                           @db.Uuid
+  deleted_at                      DateTime?                         @db.Timestamptz(6)
+  created_at                      DateTime                          @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  assets                          assets[]
+  assignment_targets              assignment_targets[]
+  organizations                   organizations                     @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  locations                       locations?                        @relation("locationsTolocations", fields: [organization_id, parent_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  other_locations                 locations[]                       @relation("locationsTolocations")
+  user_organizational_assignments user_organizational_assignments[]
+
+  @@unique([organization_id, code])
+  @@unique([organization_id, id])
+}
+
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model refresh_idempotency_records {
+  id                   String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id      String              @db.Uuid
+  session_id           String              @db.Uuid
+  request_fingerprint  String              @db.Char(64)
+  presented_token_hash String              @db.Char(64)
+  issued_token_id      String              @db.Uuid
+  response_ciphertext  Bytes
+  response_iv          Bytes
+  response_auth_tag    Bytes
+  encryption_key_id    String
+  dpop_jkt             String
+  expires_at           DateTime            @db.Timestamptz(6)
+  invalidated_at       DateTime?           @db.Timestamptz(6)
+  created_at           DateTime            @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  user_sessions        user_sessions       @relation(fields: [organization_id, session_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  user_session_tokens  user_session_tokens @relation(fields: [organization_id, session_id, issued_token_id], references: [organization_id, session_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organization_id, id])
+  @@unique([organization_id, session_id, request_fingerprint])
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model role_permissions {
+  organization_id String      @db.Uuid
+  role_id         String      @db.Uuid
+  permission_id   String      @db.Uuid
+  roles           roles       @relation(fields: [organization_id, role_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  permissions     permissions @relation(fields: [permission_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([role_id, permission_id])
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model roles {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id  String             @db.Uuid
+  name             String
+  description      String?
+  created_at       DateTime           @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  role_permissions role_permissions[]
+  organizations    organizations      @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user_roles       user_roles[]
+
+  @@unique([organization_id, id])
+  @@unique([organization_id, name])
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model teams {
+  id                              String                            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id                 String                            @db.Uuid
+  department_id                   String                            @db.Uuid
+  code                            String
+  name                            String
+  deleted_at                      DateTime?                         @db.Timestamptz(6)
+  created_at                      DateTime                          @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  assignment_targets              assignment_targets[]
+  departments                     departments                       @relation(fields: [organization_id, department_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  organizations                   organizations                     @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user_organizational_assignments user_organizational_assignments[]
+
+  @@unique([organization_id, code])
+  @@unique([organization_id, id])
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model user_organizational_assignments {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id String       @db.Uuid
+  user_id         String       @db.Uuid
+  location_id     String?      @db.Uuid
+  department_id   String?      @db.Uuid
+  team_id         String?      @db.Uuid
+  is_primary      Boolean      @default(false)
+  created_at      DateTime     @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  departments     departments? @relation(fields: [organization_id, department_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction, map: "user_organizational_assignmen_organization_id_department_i_fkey")
+  locations       locations?   @relation(fields: [organization_id, location_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction, map: "user_organizational_assignment_organization_id_location_id_fkey")
+  teams           teams?       @relation(fields: [organization_id, team_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  users           users        @relation(fields: [organization_id, user_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model user_roles {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id String   @db.Uuid
+  user_id         String   @db.Uuid
+  role_id         String   @db.Uuid
+  created_at      DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  roles           roles    @relation(fields: [organization_id, role_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  users           users    @relation(fields: [organization_id, user_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organization_id, user_id, role_id])
+}
+
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model user_session_tokens {
+  id                          String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id             String                        @db.Uuid
+  session_id                  String                        @db.Uuid
+  token_hash                  String                        @unique @db.Char(64)
+  sequence_number             Int
+  created_at                  DateTime                      @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  expires_at                  DateTime                      @db.Timestamptz(6)
+  consumed_at                 DateTime?                     @db.Timestamptz(6)
+  revoked_at                  DateTime?                     @db.Timestamptz(6)
+  replaced_by_token_id        String?                       @db.Uuid
+  refresh_idempotency_records refresh_idempotency_records[]
+  user_session_tokens         user_session_tokens?          @relation("user_session_tokensTouser_session_tokens", fields: [organization_id, session_id, replaced_by_token_id], references: [organization_id, session_id, id], onDelete: NoAction, onUpdate: NoAction, map: "fk_token_replaced_by")
+  other_user_session_tokens   user_session_tokens[]         @relation("user_session_tokensTouser_session_tokens")
+  user_sessions               user_sessions                 @relation(fields: [organization_id, session_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organization_id, id])
+  @@unique([organization_id, session_id, id])
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model user_sessions {
+  id                          String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id             String                        @db.Uuid
+  user_id                     String                        @db.Uuid
+  dpop_jkt                    String
+  is_active                   Boolean                       @default(true)
+  revoked_at                  DateTime?                     @db.Timestamptz(6)
+  expires_at                  DateTime                      @db.Timestamptz(6)
+  created_at                  DateTime                      @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  refresh_idempotency_records refresh_idempotency_records[]
+  user_session_tokens         user_session_tokens[]
+  users                       users                         @relation(fields: [organization_id, user_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organization_id, id])
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model password_recovery_tokens {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id String    @db.Uuid
+  user_id         String    @db.Uuid
+  token_hash      String    @unique @db.Char(64)
+  expires_at      DateTime  @db.Timestamptz(6)
+  consumed_at     DateTime? @db.Timestamptz(6)
+  superseded_at   DateTime? @db.Timestamptz(6)
+  created_at      DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  users           users     @relation(fields: [organization_id, user_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organization_id, id])
+  @@index([organization_id, user_id], map: "idx_password_recovery_tokens_user_outstanding")
+  @@index([expires_at], map: "idx_password_recovery_tokens_expires")
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model users {
+  id                              String                            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id                 String                            @db.Uuid
+  email                           String
+  display_name                    String
+  password_hash                   String?
+  roles                           String[]                          @default(["inspector"])
+  deleted_at                      DateTime?                         @db.Timestamptz(6)
+  created_at                      DateTime                          @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  approval_records                approval_records[]
+  assignment_targets              assignment_targets[]
+  audit_logs                      audit_logs[]
+  checklist_assignments           checklist_assignments[]
+  corrective_action_history       corrective_action_history[]
+  corrective_actions              corrective_actions[]
+  device_user_sessions            device_user_sessions[]
+  generated_files                 generated_files[]
+  inspection_evidence             inspection_evidence[]
+  inspection_history              inspection_history[]
+  inspection_instances            inspection_instances[]
+  notification_preferences        notification_preferences[]
+  notifications                   notifications[]
+  password_recovery_tokens        password_recovery_tokens[]
+  push_device_tokens              push_device_tokens[]
+  support_access_grants           support_access_grants[]
+  support_tickets                 support_tickets[]
+  sync_operations                 sync_operations[]
+  user_organizational_assignments user_organizational_assignments[]
+  user_roles                      user_roles[]
+  user_sessions                   user_sessions[]
+  organizations                   organizations                     @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organization_id, id])
+}

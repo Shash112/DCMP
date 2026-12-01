@@ -16,7 +16,8 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint \"src/**/*.ts\""
+    "lint": "eslint \"src/**/*.ts\"",
+    "test:catalogue": "tsc && node --test __tests__/permissions.catalogue.unit.spec.cjs"
   },
   "devDependencies": {
     "typescript": "^5.4.5"

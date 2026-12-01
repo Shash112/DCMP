@@ -1,0 +1,135 @@
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model checklist_categories {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id     String                @db.Uuid
+  name                String
+  created_at          DateTime              @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  organizations       organizations         @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  checklist_templates checklist_templates[]
+
+  @@unique([organization_id, id])
+  @@unique([organization_id, name])
+}
+
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model checklist_questions {
+  id                                                                                                         String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id                                                                                            String                 @db.Uuid
+  version_id                                                                                                 String                 @db.Uuid
+  section_id                                                                                                 String                 @db.Uuid
+  question_key                                                                                               String
+  prompt                                                                                                     String
+  question_type                                                                                              String
+  is_required                                                                                                Boolean                @default(false)
+  sort_order                                                                                                 Int                    @default(0)
+  checklist_sections                                                                                         checklist_sections     @relation(fields: [organization_id, section_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  checklist_versions                                                                                         checklist_versions     @relation(fields: [organization_id, version_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  inspection_responses                                                                                       inspection_responses[]
+  question_conditions_question_conditions_organization_id_version_id_source_question_idTochecklist_questions question_conditions[]  @relation("question_conditions_organization_id_version_id_source_question_idTochecklist_questions")
+  question_conditions_question_conditions_organization_id_version_id_target_question_idTochecklist_questions question_conditions[]  @relation("question_conditions_organization_id_version_id_target_question_idTochecklist_questions")
+  question_options                                                                                           question_options[]
+
+  @@unique([organization_id, id])
+  @@unique([organization_id, version_id, id])
+  @@unique([section_id, question_key])
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model checklist_sections {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id     String                @db.Uuid
+  version_id          String                @db.Uuid
+  title               String
+  sort_order          Int                   @default(0)
+  checklist_questions checklist_questions[]
+  checklist_versions  checklist_versions    @relation(fields: [organization_id, version_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organization_id, id])
+}
+
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model checklist_templates {
+  id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id      String                @db.Uuid
+  category_id          String?               @db.Uuid
+  code                 String
+  name                 String
+  status               String                @default("DRAFT")
+  created_at           DateTime              @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  checklist_schedules  checklist_schedules[]
+  checklist_categories checklist_categories? @relation(fields: [organization_id, category_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  organizations        organizations         @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  checklist_versions   checklist_versions[]
+
+  @@unique([organization_id, code])
+  @@unique([organization_id, id])
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model checklist_version_snapshots {
+  id                   String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id      String             @db.Uuid
+  checklist_version_id String             @unique @db.Uuid
+  snapshot             Json
+  created_at           DateTime           @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  checklist_versions   checklist_versions @relation(fields: [organization_id, checklist_version_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organization_id, checklist_version_id])
+}
+
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model checklist_versions {
+  id                          String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id             String                       @db.Uuid
+  template_id                 String                       @db.Uuid
+  version_number              Int
+  status                      String                       @default("DRAFT")
+  published_at                DateTime?                    @db.Timestamptz(6)
+  created_at                  DateTime                     @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  checklist_assignments       checklist_assignments[]
+  checklist_questions         checklist_questions[]
+  checklist_sections          checklist_sections[]
+  checklist_version_snapshots checklist_version_snapshots?
+  checklist_templates         checklist_templates          @relation(fields: [organization_id, template_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  inspection_instances        inspection_instances[]
+
+  @@unique([organization_id, id])
+  @@unique([template_id, version_number])
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model question_conditions {
+  id                                                                                                         String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id                                                                                            String              @db.Uuid
+  version_id                                                                                                 String              @db.Uuid
+  source_question_id                                                                                         String              @db.Uuid
+  target_question_id                                                                                         String              @db.Uuid
+  operator                                                                                                   String
+  expected_value                                                                                             Json?
+  checklist_questions_question_conditions_organization_id_version_id_source_question_idTochecklist_questions checklist_questions @relation("question_conditions_organization_id_version_id_source_question_idTochecklist_questions", fields: [organization_id, version_id, source_question_id], references: [organization_id, version_id, id], onDelete: Cascade, onUpdate: NoAction)
+  checklist_questions_question_conditions_organization_id_version_id_target_question_idTochecklist_questions checklist_questions @relation("question_conditions_organization_id_version_id_target_question_idTochecklist_questions", fields: [organization_id, version_id, target_question_id], references: [organization_id, version_id, id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model question_options {
+  id                  String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id     String              @db.Uuid
+  question_id         String              @db.Uuid
+  option_key          String
+  label               String
+  sort_order          Int                 @default(0)
+  checklist_questions checklist_questions @relation(fields: [organization_id, question_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organization_id, id])
+  @@unique([question_id, option_key])
+}

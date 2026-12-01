@@ -615,3 +615,19 @@ ADR-001 through ADR-030 are reconciled. Phase 2.1.12 Corrections A–F are the a
 | Approved for Phase 2.2 implementation | **No**  |
 
 Authoritative correction report: [PHASE_2_1_12_FINAL_ARCHITECTURE_CORRECTIONS.md](PHASE_2_1_12_FINAL_ARCHITECTURE_CORRECTIONS.md).
+
+---
+
+## 4. Continuation — Phase 2.2 ADR series
+
+ADR numbers **001–030** in this register remain the Phase 2.1 database/security baseline and are **not reused**.
+
+Phase 2.2 product-architecture decisions continue as individual files starting at **ADR-031**:
+
+- Index: [doc/adr/README.md](adr/README.md)
+- ADR-031 Tenant isolation (RLS + application authorization)
+- ADR-032 Web authentication (Next.js BFF + HttpOnly cookies)
+- ADR-033 Database access (Prisma + raw SQL)
+- ADR-034 Migration authority (staged SQL)
+
+Those ADRs are **Accepted** as target architecture; NestJS RLS wiring, BFF, Prisma DI, and migration apply automation remain **implementation-pending** unless a later milestone report states otherwise.
