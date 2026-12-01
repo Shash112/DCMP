@@ -2,8 +2,8 @@
 
 **Product:** Digital Checklist Management Platform (DCMP)  
 **Author / Governance:** Senior Software Architect & Technical Lead  
-**Last Updated:** November 2026 (Phase 1 Baseline)  
-**Status:** Approved Documentation Baseline
+**Last Updated:** 27 November 2026 (Phase 2 closure reconciliation)  
+**Status:** Approved Documentation Baseline + operational Phase 2 closure records
 
 ---
 
@@ -12,6 +12,8 @@
 This index catalogues all architectural, functional, security, operational, and development documentation governing the Digital Checklist Management Platform (DCMP). These documents serve as the project's single source of truth (SSOT). All development tasks, agent prompts, and architecture decisions must comply with the specifications indexed below.
 
 The source files reside in the project repository root under `docs/` and are cross-referenced across the `doc/` operational indices.
+
+**Master Plan Phase 2 status:** **CLOSED WITH ACCEPTED LIMITATIONS** (Product Owner **D-MP-P2-CLOSE**, 27 November 2026). Official roadmap phases remain **0–10**. Phase 2 closure does **not** approve production cutover or S5-D.
 
 ---
 
@@ -85,8 +87,34 @@ The source files reside in the project repository root under `docs/` and are cro
 
 ---
 
-## 4. Maintenance and Change Control
+## 4. Operational Phase 2 closure records (`doc/`)
+
+Authoritative Master Plan phases remain **0–10** (`docs/DCMP_AI_Implementation_Master_Plan_v1.0.docx`). The following `doc/` records govern Phase 2 closure status and must be preferred over superseded historical “NOT READY” audits for **current** Phase 2 status:
+
+| Document | Role |
+| --- | --- |
+| `doc/PHASE_2_CLOSURE_DECISION_RECORD.md` | Product Owner stamp — **D-MP-P2-CLOSE** |
+| `doc/PHASE_2_FINAL_CLOSURE_AUDIT_REPORT.md` | Final closure audit (**READY WITH CONDITIONS**) |
+| `doc/PHASE_2_2_MILESTONE_D_LITE_EXECUTION_REPORT.md` | MP-P2-08 thin HTTP A/B evidence |
+| `doc/PHASE_2_CLOSURE_DOCUMENTATION_RECONCILIATION_REPORT.md` | Documentation reconciliation execution report |
+| `doc/PHASE_2_2_READINESS_AND_IMPLEMENTATION_PLAN.md` | Operational milestones A–F; Milestone D satisfied via D-lite; E = Phase 3 prep |
+| `doc/PHASE_2_2_MILESTONE_C2_2_PRODUCT_OWNER_DECISION_REGISTER.md` | C2.2 decision chronology including D-MP-P2-CLOSE |
+| `doc/DCMP_COMPLETE_PROJECT_PROGRESS_AUDIT.md` | Project progress (Phase 2 closed; reconciled 2026-11-27) |
+
+**Historical (superseded for closure status; original verdicts preserved):**
+
+| Document | Historical verdict |
+| --- | --- |
+| `doc/PHASE_2_CLOSURE_READINESS_AUDIT.md` | NOT READY — IMPLEMENTATION REQUIRED (2026-11-23) |
+| `doc/PHASE_2_2_MILESTONE_C2_2_S6_SECURITY_AND_CLOSURE_READINESS_REPORT.md` | NOT READY (2026-11-24) |
+
+Accepted Phase 2 limitations (collection-only `GET /api/v1/roles` HTTP proof; consume-only `user_roles`; platform authn fail-closed / SSA mandatory; no S5-D; broader resource authz with future modules) are recorded in the closure decision record and must not be represented as completed functionality.
+
+---
+
+## 5. Maintenance and Change Control
 
 1. Any changes or updates to existing architecture documentation must follow a formal Change Request (CR) process.
 2. Architecture deviations and unresolved items must be logged in `doc/ARCHITECTURE_GAPS_AND_OPEN_DECISIONS.md`.
 3. Code must never silently override documented specifications.
+4. Do not rewrite historical audit verdicts; use supersession notices when later Product Owner decisions change current status.

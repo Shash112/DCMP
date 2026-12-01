@@ -72,6 +72,9 @@ infrastructure/database-validation/.venv/
 # Local package env (never commit)
 packages/database/.env
 
+# Prisma generated Client (P1: regenerate via package scripts; do not commit)
+packages/database/src/generated/
+
 
 __pycache__/
 *.pyc

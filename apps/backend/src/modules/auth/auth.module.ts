@@ -1,7 +1,8 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { AuthAuditService } from './audit/auth-audit.service';
+import { RolesModule } from '../roles/roles.module';
 import { ACCESS_TOKEN_SIGNING_KEY_PROVIDER } from './crypto/access-token-key.provider';
 import { LocalAccessTokenKeyProvider } from './crypto/local-access-token-key.provider';
 import { KmsAccessTokenKeyProvider } from './crypto/kms-access-token-key.provider';
@@ -31,6 +32,12 @@ import {
   assertRedisDriverAllowed,
   resolveAuthRedisDriver,
 } from './redis/redis.port';
+import {
+  PASSWORD_RECOVERY_NOTIFIER,
+  resolvePasswordRecoveryNotifier,
+} from './notifications/password-recovery.notifier';
+import { PasswordRecoveryService } from './password-recovery.service';
+import { AuthRateLimitService } from './rate-limit/auth-rate-limit.service';
 import { SupportSessionController } from './support/support-session.controller';
 import { SupportSessionService } from './support/support-session.service';
 
@@ -43,11 +50,15 @@ const cryptoReg = resolveAuthCryptoRegistration();
 assertNoLocalCryptoInKmsMode(cryptoReg);
 const useKms = cryptoReg.useKms;
 
+/** C2.2-S4: optional RolesModule for /auth/me enrichment (prisma-gated). */
+const prismaRuntimeEnabled = process.env.DCMP_PRISMA_RUNTIME === 'true';
+
 /**
  * AUTH_CRYPTO_DRIVER=kms → only KMS-backed crypto providers (no local key classes).
  * AUTH_CRYPTO_DRIVER=local → TEST-ONLY providers (refused in production).
  */
 @Module({
+  imports: prismaRuntimeEnabled ? [forwardRef(() => RolesModule)] : [],
   controllers: [AuthController, ...(usePostgres ? [SupportSessionController] : [])],
   providers: [
     AuthAuditService,
@@ -56,6 +67,11 @@ const useKms = cryptoReg.useKms;
     MemoryRedisAdapter,
     ...(useRealRedis ? [RealRedisAdapter] : []),
     DpopBoundAuthGuard,
+    AuthRateLimitService,
+    {
+      provide: PASSWORD_RECOVERY_NOTIFIER,
+      useFactory: () => resolvePasswordRecoveryNotifier(),
+    },
     ...(usePostgres
       ? [
           ValidationPgPool,
@@ -114,9 +130,20 @@ const useKms = cryptoReg.useKms;
         ACCESS_TOKEN_SIGNING_KEY_PROVIDER,
       ],
     },
+    {
+      provide: PasswordRecoveryService,
+      useFactory: (
+        store: MemoryAuthStore | PostgresAuthStore,
+        rateLimit: AuthRateLimitService,
+        audit: AuthAuditService,
+        notifier: ReturnType<typeof resolvePasswordRecoveryNotifier>,
+      ) => new PasswordRecoveryService(store, rateLimit, audit, notifier),
+      inject: [AUTH_STORE, AuthRateLimitService, AuthAuditService, PASSWORD_RECOVERY_NOTIFIER],
+    },
   ],
   exports: [
     AuthService,
+    PasswordRecoveryService,
     AuthAuditService,
     AUTH_REDIS,
     MemoryRedisAdapter,

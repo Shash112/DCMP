@@ -2,8 +2,8 @@
 
 **Product:** Digital Checklist Management Platform (DCMP)  
 **Author / Governance:** Senior Software Architect & DevOps Lead  
-**Document Status:** Open Architecture Decisions & Risk Register  
-**Last Updated:** November 2026 (Phase 1 Baseline)
+**Document Status:** Architecture Decisions & Risk Register  
+**Last Updated:** 2026-11-23 (Phase 2.2 Milestone A ADRs accepted; implementation pending)
 
 ---
 
@@ -34,11 +34,14 @@ Per project engineering rules, important architectural decisions and conflicts m
 - **Context:**
   - The Database Design Document (DDD Section 3) specifies a shared database and schema with mandatory `organization_id UUID NOT NULL` on all 47 tenant-owned tables, supported by composite unique constraints `(organization_id, id)` and composite foreign keys.
   - The Security Design Document recommends logical application-level scoping via NestJS repositories and query services, with PostgreSQL RLS cited as a future defense-in-depth option.
-- **Trade-off:**
-  - _Option A (Logical Isolation):_ NestJS query filters automatically attach `where: { organization_id }` across all Prisma queries. High developer velocity, standard Prisma ORM compatibility, lower connection pool overhead.
-  - _Option B (PostgreSQL RLS):_ Enforce `SET LOCAL app.current_organization_id = ...` per transaction with PostgreSQL policies. Strongest database-level protection against developer bug leakage, but introduces connection pooling complexities (PgBouncer transaction pooling requirements) and Prisma extension overhead.
-- **Recommendation:** Implement Option A for MVP (with NestJS tenant interception and composite foreign keys), while designing repository interfaces so Option B (RLS) can be enabled seamlessly during hardening without changing application logic.
-- **Decision Status:** Open for technical steering committee approval.
+  - Phase 2.1 validated dual-tier RLS SQL in disposable PostgreSQL 16 harnesses; NestJS product repositories do not yet set transaction-local tenant GUCs.
+- **Trade-off (historical):**
+  - _Option A (Logical Isolation only):_ NestJS query filters only.
+  - _Option B (PostgreSQL RLS only):_ Database policies without application RBAC.
+  - _Option C (Both):_ Application authorization + PostgreSQL RLS defense in depth.
+- **Decision (2026-11-23):** **ACCEPTED — Option C.** See [ADR-031](adr/ADR-031-TENANT-ISOLATION-RLS-AND-APPLICATION-AUTHORIZATION.md).
+- **Implementation status:** **NOT IMPLEMENTED** in NestJS runtime. Do not treat tenant isolation as complete until Milestone B+ wiring and two-tenant API suites pass.
+- **Prior recommendation superseded:** Application-only MVP with deferred RLS is no longer the approved target.
 
 ---
 
@@ -72,10 +75,11 @@ Per project engineering rules, important architectural decisions and conflicts m
   - TAD and Security Design specify short-lived access JWTs (15 min) and rotating refresh tokens (7-30 days).
   - Next.js web applications (Customer Web and Platform Admin) can store tokens either:
     1. In-memory (access token) + HTTP-only `SameSite=Lax` cookie (refresh token).
-    2. Encrypted session cookie storing both tokens managed by Next.js middleware / Route Handlers.
+    2. Next.js BFF / Route Handlers managing Secure HttpOnly cookies server-side.
     3. Web LocalStorage (vulnerable to XSS, discouraged by Security Design).
-- **Recommendation:** Implement Option 2 or Option 1 (HTTP-only secure cookies with Next.js BFF proxy to NestJS). This prevents script access to tokens in web browsers and adheres to the strict security rules.
-- **Decision Status:** Recommended for implementation in Phase 2.
+- **Decision (2026-11-23):** **ACCEPTED — Next.js BFF + Secure HttpOnly cookies** (option 2 family). See [ADR-032](adr/ADR-032-WEB-AUTHENTICATION-NEXTJS-BFF.md).
+- **Implementation status:** **NOT IMPLEMENTED.** No BFF routes, cookie session layer, or CSRF middleware exist yet in `apps/customer-web` / `apps/platform-admin`.
+- **Constraints recorded:** Access tokens must not be stored in LocalStorage; NestJS remains authoritative issuer/validator; DPoP compatibility required; customer-web and platform-admin session boundaries must remain separate.
 
 ---
 
@@ -105,6 +109,23 @@ Per project engineering rules, important architectural decisions and conflicts m
 
 ---
 
+### GAP-010: Backend Database Access Strategy — Prisma vs Raw SQL
+
+- **Context:** NestJS auth currently uses raw `pg`. A local untracked `packages/database/` Prisma multi-file schema and generated client exist (Phase 2.1 ADR-004 layout). Phase 2.2 required a product-owner choice for domain data access.
+- **Decision (2026-11-23):** **ACCEPTED — Prisma Client default + raw SQL for specialized operations** (RLS GUC, advanced PG features). See [ADR-033](adr/ADR-033-DATABASE-ACCESS-PRISMA-AND-RAW-SQL.md).
+- **Implementation status:** **NOT IMPLEMENTED.** `@dcmp/database` is not wired into NestJS; do not claim Prisma runtime integration is complete.
+- **Note:** `packages/database/` remains untracked until an explicit promotion decision.
+
+---
+
+### GAP-011: Database Migration Authority — Staged SQL vs Prisma Migrate
+
+- **Context:** Phase 2.1 validated staged SQL under `infrastructure/database-validation/full-schema/migrations/`. Risk of a second competing Prisma Migrate history.
+- **Decision (2026-11-23):** **ACCEPTED — Staged SQL is authoritative; Prisma schema and generated client must stay synchronized.** See [ADR-034](adr/ADR-034-DATABASE-MIGRATION-AUTHORITY-STAGED-SQL.md).
+- **Implementation status:** **NOT IMPLEMENTED** as application migration apply automation / CI consistency checks. Authority decision only; migrations were not applied by Milestone A.
+
+---
+
 ### GAP-008: Outbox Pattern & Background Event Processing
 
 - **Context:**
@@ -130,12 +151,23 @@ Per project engineering rules, important architectural decisions and conflicts m
 
 ---
 
-## 3. Summary of Approvals Required
+## 3. Decision status summary
 
-| Decision ID | Summary                                       | Recommended Option                                            | Approver                       |
-| ----------- | --------------------------------------------- | ------------------------------------------------------------- | ------------------------------ |
-| GAP-002     | PostgreSQL RLS vs Application-Level Isolation | Application-level with composite keys for MVP; RLS in Phase 3 | Tech Lead / Security Architect |
-| GAP-004     | Flutter Local SQLite Driver                   | Drift (`drift_flutter`)                                       | Mobile Lead                    |
-| GAP-005     | Next.js Web Token Persistence                 | HTTP-only SameSite cookies via Next.js Route Handlers         | Web Lead / Security Architect  |
-| GAP-008     | Outbox table vs Direct BullMQ queueing        | Direct BullMQ for MVP; Outbox table for audit-critical events | Backend Lead                   |
-| GAP-009     | Windows Workstation Toolchain Requirements    | Adopt winget standardized provisioning in setup script        | DevOps Lead                    |
+### Accepted (decision recorded; implementation pending)
+
+| Decision ID | Summary             | Accepted option                                | ADR                                                                          | Implementation                         |
+| ----------- | ------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------- |
+| GAP-002     | Tenant isolation    | Application authorization **+** PostgreSQL RLS | [ADR-031](adr/ADR-031-TENANT-ISOLATION-RLS-AND-APPLICATION-AUTHORIZATION.md) | **NOT IMPLEMENTED**                    |
+| GAP-005     | Web authentication  | Next.js BFF + Secure HttpOnly cookies          | [ADR-032](adr/ADR-032-WEB-AUTHENTICATION-NEXTJS-BFF.md)                      | **NOT IMPLEMENTED**                    |
+| GAP-010     | Backend DB access   | Prisma default + raw SQL specialized           | [ADR-033](adr/ADR-033-DATABASE-ACCESS-PRISMA-AND-RAW-SQL.md)                 | **NOT IMPLEMENTED**                    |
+| GAP-011     | Migration authority | Staged SQL authoritative; Prisma synchronized  | [ADR-034](adr/ADR-034-DATABASE-MIGRATION-AUTHORITY-STAGED-SQL.md)            | **NOT IMPLEMENTED** (apply tooling/CI) |
+
+### Still open / unresolved
+
+| Decision ID | Summary                                    | Recommended option                                      | Approver     |
+| ----------- | ------------------------------------------ | ------------------------------------------------------- | ------------ |
+| GAP-004     | Flutter Local SQLite Driver                | Drift (`drift_flutter`)                                 | Mobile Lead  |
+| GAP-008     | Outbox table vs Direct BullMQ queueing     | Direct BullMQ for MVP; Outbox for audit-critical events | Backend Lead |
+| GAP-009     | Windows Workstation Toolchain Requirements | Adopt winget standardized provisioning                  | DevOps Lead  |
+
+ADR index: [`doc/adr/README.md`](adr/README.md).

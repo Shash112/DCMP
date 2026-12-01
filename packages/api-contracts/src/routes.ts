@@ -24,7 +24,20 @@ export const API_ROUTES = {
     BRANDING: `${API_BASE_PATH}/organizations/branding`,
     SETTINGS: `${API_BASE_PATH}/organizations/settings`,
     LOCATIONS: `${API_BASE_PATH}/locations`,
+    LOCATION: (locationId: string) => `${API_BASE_PATH}/locations/${locationId}`,
     DEPARTMENTS: `${API_BASE_PATH}/departments`,
+    DEPARTMENT: (departmentId: string) => `${API_BASE_PATH}/departments/${departmentId}`,
+    DOMAINS: `${API_BASE_PATH}/domains`,
+    DOMAIN: (domainId: string) => `${API_BASE_PATH}/domains/${domainId}`,
+    DOMAIN_VERIFICATION: (domainId: string) =>
+      `${API_BASE_PATH}/domains/${domainId}/verification`,
+    DOMAIN_VERIFICATION_CONFIRM: (domainId: string) =>
+      `${API_BASE_PATH}/domains/${domainId}/verification/confirm`,
+    DOMAIN_PRIMARY: (domainId: string) => `${API_BASE_PATH}/domains/${domainId}/primary`,
+  },
+
+  PUBLIC: {
+    BRANDING_BY_HOSTNAME: `${API_BASE_PATH}/public/branding-by-hostname`,
   },
 
   USERS: {

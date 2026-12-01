@@ -4,7 +4,13 @@ export interface AppConfig {
   apiPrefix: string;
   corsOrigin: string[];
   database: {
-    url: string;
+    /**
+     * Prisma full-schema runtime URL. Must authenticate as dcmp_app.
+     * Absent unless DATABASE_URL is set — no elevated default fallback.
+     */
+    url?: string;
+    /** When true (DCMP_PRISMA_RUNTIME=true), AppModule loads DatabaseModule. */
+    prismaRuntimeEnabled: boolean;
   };
   redis: {
     host: string;
@@ -41,9 +47,8 @@ export default (): AppConfig => ({
   apiPrefix: process.env.API_PREFIX || '/api/v1',
   corsOrigin: (process.env.CORS_ORIGIN || 'http://localhost:3000,http://localhost:3001').split(','),
   database: {
-    url:
-      process.env.DATABASE_URL ||
-      'postgresql://dcmp_user:dcmp_dev_password@localhost:5432/dcmp_dev?schema=public',
+    url: process.env.DATABASE_URL || undefined,
+    prismaRuntimeEnabled: process.env.DCMP_PRISMA_RUNTIME === 'true',
   },
   redis: {
     host: process.env.REDIS_HOST || '127.0.0.1',

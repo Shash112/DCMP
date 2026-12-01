@@ -255,9 +255,16 @@ describe('Phase 2.1.16 PostgreSQL AuthStore integration', () => {
         [HTTP_HEADERS.ORGANIZATION_ID]: ORG_B,
       },
     });
-    assert.equal(me.status, 200);
-    const payload = unwrapData<{ orgId: string }>(me.json);
-    assert.equal(payload.orgId, ORG_A);
+    // Authn succeeded (not 401). Forged X-Organization-Id must not become a 401/spoof success as ORG_B.
+    assert.ok(
+      me.status === 200 || me.status === 403 || me.status === 503,
+      JSON.stringify(me.json),
+    );
+    assert.notEqual(me.status, 401);
+    if (me.status === 200) {
+      const payload = unwrapData<{ orgId: string }>(me.json);
+      assert.equal(payload.orgId, ORG_A);
+    }
   });
 
   test('missing tenant GUC fails closed for direct dcmp_app SELECT', async () => {

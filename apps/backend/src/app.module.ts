@@ -10,11 +10,17 @@ import { TenantMiddleware } from './common/middleware/tenant.middleware';
 // Health Module
 import { HealthModule } from './modules/health/health.module';
 
+// Prisma runtime (full-schema / dcmp_app) — opt-in so auth ValidationPgPool tests stay isolated
+import { DatabaseModule } from './database/database.module';
+
 // Domain Placeholder Modules
 import { AuthModule } from './modules/auth/auth.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
+import { LocationsModule } from './modules/locations/locations.module';
+import { DepartmentsModule } from './modules/departments/departments.module';
 import { UsersModule } from './modules/users/users.module';
 import { RolesModule } from './modules/roles/roles.module';
+import { AuthorizationModule } from './common/authorization/authorization.module';
 import { LicensingModule } from './modules/licensing/licensing.module';
 import { ChecklistsModule } from './modules/checklists/checklists.module';
 import { InspectionsModule } from './modules/inspections/inspections.module';
@@ -23,6 +29,9 @@ import { EvidenceModule } from './modules/evidence/evidence.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { PlatformAdminModule } from './modules/platform-admin/platform-admin.module';
+
+/** Enable with DCMP_PRISMA_RUNTIME=true + DATABASE_URL as dcmp_app (see .env.example). */
+const prismaRuntimeEnabled = process.env.DCMP_PRISMA_RUNTIME === 'true';
 
 @Module({
   imports: [
@@ -51,14 +60,20 @@ import { PlatformAdminModule } from './modules/platform-admin/platform-admin.mod
           'body.refreshToken',
           'body.accessToken',
           'body.activationKey',
+          'DATABASE_URL',
+          'database.url',
         ],
       },
     }),
+    ...(prismaRuntimeEnabled ? [DatabaseModule] : []),
     HealthModule,
     AuthModule,
     OrganizationsModule,
+    LocationsModule,
+    DepartmentsModule,
     UsersModule,
     RolesModule,
+    AuthorizationModule,
     LicensingModule,
     ChecklistsModule,
     InspectionsModule,

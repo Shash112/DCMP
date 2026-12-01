@@ -53,3 +53,4 @@ process.env.DCMP_VALIDATION_PGDATABASE =
   process.env.DCMP_VALIDATION_PGDATABASE || 'dcmp_validation';
 process.env.DCMP_VALIDATION_PGUSER = process.env.DCMP_VALIDATION_PGUSER || 'dcmp_val_super';
 delete process.env.DCMP_PUBLIC_ORIGIN;
+process.env.DCMP_PRISMA_RUNTIME = 'false';

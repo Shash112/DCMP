@@ -1,0 +1,147 @@
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model approval_records {
+  id                   String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id      String               @db.Uuid
+  inspection_id        String               @db.Uuid
+  approver_id          String               @db.Uuid
+  decision             String
+  comments             String?
+  decided_at           DateTime             @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  users                users                @relation(fields: [organization_id, approver_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  inspection_instances inspection_instances @relation(fields: [organization_id, inspection_id], references: [organization_id, id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model assignment_targets {
+  id                    String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id       String                @db.Uuid
+  assignment_id         String                @db.Uuid
+  target_type           String
+  user_id               String?               @db.Uuid
+  team_id               String?               @db.Uuid
+  location_id           String?               @db.Uuid
+  checklist_assignments checklist_assignments @relation(fields: [organization_id, assignment_id], references: [organization_id, id], onDelete: Cascade, onUpdate: NoAction)
+  locations             locations?            @relation(fields: [organization_id, location_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  teams                 teams?                @relation(fields: [organization_id, team_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  users                 users?                @relation(fields: [organization_id, user_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model checklist_assignments {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id      String                 @db.Uuid
+  schedule_id          String?                @db.Uuid
+  version_id           String                 @db.Uuid
+  assigned_by          String?                @db.Uuid
+  due_at               DateTime?              @db.Timestamptz(6)
+  status               String                 @default("OPEN")
+  created_at           DateTime               @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  assignment_targets   assignment_targets[]
+  users                users?                 @relation(fields: [organization_id, assigned_by], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  organizations        organizations          @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  checklist_schedules  checklist_schedules?   @relation(fields: [organization_id, schedule_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  checklist_versions   checklist_versions     @relation(fields: [organization_id, version_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  inspection_instances inspection_instances[]
+
+  @@unique([organization_id, id])
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model checklist_schedules {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id       String                  @db.Uuid
+  template_id           String                  @db.Uuid
+  cron_expression       String?
+  timezone              String                  @default("UTC")
+  is_active             Boolean                 @default(true)
+  created_at            DateTime                @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  checklist_assignments checklist_assignments[]
+  organizations         organizations           @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  checklist_templates   checklist_templates     @relation(fields: [organization_id, template_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organization_id, id])
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model inspection_evidence {
+  id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id      String                @db.Uuid
+  inspection_id        String                @db.Uuid
+  response_id          String?               @db.Uuid
+  uploaded_by          String                @db.Uuid
+  storage_bucket       String
+  object_key           String
+  content_type         String?
+  byte_size            BigInt?
+  created_at           DateTime              @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  inspection_instances inspection_instances  @relation(fields: [organization_id, inspection_id], references: [organization_id, id], onDelete: Cascade, onUpdate: NoAction)
+  inspection_responses inspection_responses? @relation(fields: [organization_id, response_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  users                users                 @relation(fields: [organization_id, uploaded_by], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([storage_bucket, object_key])
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model inspection_history {
+  id                   String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id      String               @db.Uuid
+  inspection_id        String               @db.Uuid
+  actor_id             String?              @db.Uuid
+  event_type           String
+  details              Json                 @default("{}")
+  created_at           DateTime             @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  users                users?               @relation(fields: [organization_id, actor_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  inspection_instances inspection_instances @relation(fields: [organization_id, inspection_id], references: [organization_id, id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model inspection_instances {
+  id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id       String                 @db.Uuid
+  assignment_id         String                 @db.Uuid
+  version_id            String                 @db.Uuid
+  attempt_number        Int
+  inspector_id          String                 @db.Uuid
+  status                String                 @default("IN_PROGRESS")
+  started_at            DateTime               @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  completed_at          DateTime?              @db.Timestamptz(6)
+  approval_records      approval_records[]
+  inspection_evidence   inspection_evidence[]
+  inspection_history    inspection_history[]
+  checklist_assignments checklist_assignments  @relation(fields: [organization_id, assignment_id], references: [organization_id, id], onUpdate: NoAction)
+  users                 users                  @relation(fields: [organization_id, inspector_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  checklist_versions    checklist_versions     @relation(fields: [organization_id, version_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  inspection_responses  inspection_responses[]
+  issues                issues[]
+
+  @@unique([organization_id, assignment_id, attempt_number])
+  @@unique([organization_id, id])
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model inspection_responses {
+  id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id      String                @db.Uuid
+  inspection_id        String                @db.Uuid
+  question_id          String                @db.Uuid
+  answer               Json?
+  answered_at          DateTime              @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  inspection_evidence  inspection_evidence[]
+  inspection_instances inspection_instances  @relation(fields: [organization_id, inspection_id], references: [organization_id, id], onDelete: Cascade, onUpdate: NoAction)
+  checklist_questions  checklist_questions   @relation(fields: [organization_id, question_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  issues               issues[]
+
+  @@unique([inspection_id, question_id])
+  @@unique([organization_id, id])
+}

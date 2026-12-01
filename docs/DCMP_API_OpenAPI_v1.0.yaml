@@ -11,6 +11,7 @@ servers:
 tags:
 - name: Authentication
 - name: Organization
+- name: Public
 - name: Users & Access
 - name: Checklists
 - name: Assignments
@@ -228,6 +229,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SuccessEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    patch:
+      tags:
+      - Organization
+      summary: Update current organization profile (allowlisted fields)
+      operationId: patchCurrentOrganization
+      description: >
+        P3-M1 customer allowlist — displayName, timezone, locale only.
+        Status and privileged fields are rejected. Requires customer.settings.update.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationCurrentPatchRequest'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /organizations/branding:
     get:
       tags:
@@ -241,11 +275,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SuccessEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    patch:
+      tags:
+      - Organization
+      summary: Update current tenant branding (allowlisted fields)
+      operationId: patchOrganizationBranding
+      description: >
+        P3-M1 customer branding allowlist — primaryColor, secondaryColor, accentColor,
+        logoUrl, faviconUrl, supportEmail. Strict body; no arbitrary JSON. Requires
+        customer.settings.update.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationBrandingPatchRequest'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /locations:
     get:
       tags:
       - Organization
       summary: List organization locations
+      description: >
+        P3-M2 — Flat locations for the authenticated tenant.
+        Requires customer.locations.manage. Soft-deleted rows are excluded.
+        Pagination defaults page=1, pageSize=50 (max 100). Sort allowlist plus
+        deterministic id ASC tie-breaker. Tenant comes from verified auth only.
       operationId: listLocations
       parameters: &id001
       - &id002
@@ -262,12 +335,17 @@ paths:
           type: integer
           minimum: 1
           maximum: 100
-          default: 20
+          default: 50
       - &id004
         name: sortBy
         in: query
         schema:
           type: string
+          enum:
+          - code
+          - name
+          - createdAt
+          default: code
       - &id005
         name: sortOrder
         in: query
@@ -276,18 +354,25 @@ paths:
           enum:
           - asc
           - desc
-          default: desc
+          default: asc
       responses:
         '200':
-          description: Successful response
+          description: Successful response (data = LocationListResponse)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/SuccessEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     post:
       tags:
       - Organization
       summary: Create location
+      description: >
+        P3-M2 — Creates a flat location (code + name). parentId is not accepted.
+        Duplicate (organization_id, code) → 409. Requires customer.locations.manage.
       operationId: createLocation
       requestBody:
         required: true
@@ -297,7 +382,71 @@ paths:
               $ref: '#/components/schemas/LocationCreateRequest'
       responses:
         '200':
-          description: Successful response
+          description: Successful response (data = LocationView)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /locations/{locationId}:
+    parameters:
+    - name: locationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      tags:
+      - Organization
+      summary: Get location by id
+      description: >
+        P3-M2 — Returns an active location in the authenticated tenant.
+        Missing or soft-deleted → 404 (no cross-tenant disclosure).
+        Requires customer.locations.manage.
+      operationId: getLocation
+      responses:
+        '200':
+          description: Successful response (data = LocationView)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags:
+      - Organization
+      summary: Update location
+      description: >
+        P3-M2 — Allowlisted patch of code and/or name. Locations remain flat.
+        Duplicate code → 409. Missing/soft-deleted → 404.
+        Requires customer.locations.manage.
+      operationId: patchLocation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocationPatchRequest'
+      responses:
+        '200':
+          description: Successful response (data = LocationView)
           content:
             application/json:
               schema:
@@ -314,28 +463,57 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationError'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-        '500':
-          $ref: '#/components/responses/ServerError'
+    delete:
+      tags:
+      - Organization
+      summary: Soft-delete location
+      description: >
+        P3-M2 — Sets deleted_at. Already soft-deleted or missing → 404.
+        Requires customer.locations.manage.
+      operationId: deleteLocation
+      responses:
+        '200':
+          description: Successful response (data = SoftDeleteAck)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /departments:
     get:
       tags:
       - Organization
       summary: List departments
+      description: >
+        P3-M2 — Departments for the authenticated tenant (optional parentId hierarchy).
+        Soft-deleted rows excluded. Same pagination defaults and sort rules as locations.
+        Requires customer.departments.manage.
       operationId: listDepartments
       parameters: *id001
       responses:
         '200':
-          description: Successful response
+          description: Successful response (data = DepartmentListResponse)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/SuccessEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     post:
       tags:
       - Organization
       summary: Create department
+      description: >
+        P3-M2 — Creates a department. Optional parentId must reference an active
+        same-organization department; self-parent and cycles rejected (400).
+        Duplicate code → 409. Requires customer.departments.manage.
       operationId: createDepartment
       requestBody:
         required: true
@@ -345,7 +523,70 @@ paths:
               $ref: '#/components/schemas/DepartmentCreateRequest'
       responses:
         '200':
-          description: Successful response
+          description: Successful response (data = DepartmentView)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /departments/{departmentId}:
+    parameters:
+    - name: departmentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      tags:
+      - Organization
+      summary: Get department by id
+      description: >
+        P3-M2 — Active department in authenticated tenant. Soft-deleted/missing → 404.
+        Requires customer.departments.manage.
+      operationId: getDepartment
+      responses:
+        '200':
+          description: Successful response (data = DepartmentView)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags:
+      - Organization
+      summary: Update department
+      description: >
+        P3-M2 — Allowlisted patch of code, name, and/or parentId (null clears parent).
+        Parent validation same as create. Duplicate code → 409. Soft-deleted → 404.
+        Requires customer.departments.manage.
+      operationId: patchDepartment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepartmentPatchRequest'
+      responses:
+        '200':
+          description: Successful response (data = DepartmentView)
           content:
             application/json:
               schema:
@@ -362,10 +603,257 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationError'
+    delete:
+      tags:
+      - Organization
+      summary: Soft-delete department
+      description: >
+        P3-M2 — Sets deleted_at when safe. Already soft-deleted or missing → 404.
+        Rejects with HTTP 400 / RESOURCE_HAS_DEPENDENCIES when active child departments
+        exist or when teams still reference the department. Never cascade-deletes.
+        Teams APIs are not implemented. Requires customer.departments.manage.
+      operationId: deleteDepartment
+      responses:
+        '200':
+          description: Successful response (data = SoftDeleteAck)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /domains:
+    get:
+      tags:
+      - Organization
+      summary: List organization domains
+      description: >
+        P3-M3 — Lists domains for the authenticated organization.
+        Requires customer.domains.manage. Tenant from verified auth only.
+      operationId: listDomains
+      responses:
+        '200':
+          description: Successful response (data = DomainListResponse)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+      - Organization
+      summary: Register a domain
+      description: >
+        P3-M3 — Registers a canonical hostname for the authenticated organization.
+        Duplicate hostname → 409. Starts in pending_verification. Requires customer.domains.manage.
+      operationId: registerDomain
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainRegisterRequest'
+      responses:
+        '200':
+          description: Successful response (data = DomainView)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /domains/{domainId}/verification:
+    parameters:
+    - name: domainId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      tags:
+      - Organization
+      summary: Initiate or refresh domain verification challenge
+      description: >
+        P3-M3 — Issues DNS TXT (production) or development-only challenge instructions.
+        Development challenges are never DNS ownership proof and must fail closed in production.
+        Requires customer.domains.manage.
+      operationId: initiateDomainVerification
+      responses:
+        '200':
+          description: Successful response (data = DomainVerificationChallenge)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /domains/{domainId}/verification/confirm:
+    parameters:
+    - name: domainId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      tags:
+      - Organization
+      summary: Confirm domain verification
+      description: >
+        P3-M3 — Confirms the outstanding challenge. Production performs DNS TXT lookup
+        (implementation in later milestone). Development path confirms only when env policy
+        allows. Expired/missing challenge → 400 VERIFICATION_CHALLENGE_INVALID.
+        Requires customer.domains.manage.
+      operationId: confirmDomainVerification
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainVerificationConfirmRequest'
+      responses:
+        '200':
+          description: Successful response (data = DomainView)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/RateLimited'
-        '500':
-          $ref: '#/components/responses/ServerError'
+  /domains/{domainId}/primary:
+    parameters:
+    - name: domainId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    patch:
+      tags:
+      - Organization
+      summary: Set primary domain
+      description: >
+        P3-M3 — Atomically sets this domain as the sole primary for the organization.
+        Domain must be verified and not revoked. Requires customer.domains.manage.
+      operationId: setPrimaryDomain
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainSetPrimaryRequest'
+      responses:
+        '200':
+          description: Successful response (data = DomainView)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /domains/{domainId}:
+    parameters:
+    - name: domainId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    delete:
+      tags:
+      - Organization
+      summary: Revoke domain
+      description: >
+        P3-M3 — Soft-revokes the domain (verificationStatus=revoked). Does not hard-delete
+        history. If the domain was primary, primary is cleared (no automatic replacement).
+        Cross-tenant → 404. Requires customer.domains.manage.
+      operationId: revokeDomain
+      responses:
+        '200':
+          description: Successful response (data = DomainView)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /public/branding-by-hostname:
+    get:
+      tags:
+      - Public
+      summary: Resolve public branding by hostname
+      description: >
+        P3-M3 — Anonymous public resolve. Returns only the five approved branding fields
+        when the domain is verified (per environment policy), active, and the organization
+        is ACTIVE. Otherwise 404 with no existence disclosure.
+        Hostname must be a lowercase canonical FQDN (exact match; no suffix matching).
+        Authoritative input is the `hostname` query parameter — never trust arbitrary
+        client X-Forwarded-Host as infrastructure metadata. Does not set trusted tenant
+        context and is never an authentication shortcut.
+      operationId: getPublicBrandingByHostname
+      security: []
+      parameters:
+      - name: hostname
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 253
+          pattern: '^(?=.{1,253}$)(?!-)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
+      responses:
+        '200':
+          description: Successful response (data = PublicBrandingView)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /users:
     get:
       tags:
@@ -1867,10 +2355,18 @@ components:
       - refreshToken
     ForgotPasswordRequest:
       type: object
+      description: >
+        Requests password recovery for an organization-scoped account.
+        Response is always generic (anti-enumeration). Optional organizationId
+        is a lookup hint only and is never treated as authorization.
       properties:
         email:
           type: string
           format: email
+        organizationId:
+          type: string
+          format: uuid
+          description: Optional organization lookup hint for multi-org emails
       required:
       - email
     ResetPasswordRequest:
@@ -1878,12 +2374,28 @@ components:
       properties:
         token:
           type: string
+          minLength: 16
+          description: Opaque single-use recovery token (never logged)
         newPassword:
           type: string
           minLength: 12
       required:
       - token
       - newPassword
+    ForgotPasswordResponseData:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    ResetPasswordResponseData:
+      type: object
+      properties:
+        reset:
+          type: boolean
+      required:
+      - reset
     User:
       type: object
       properties:
@@ -1939,30 +2451,402 @@ components:
         branding:
           type: object
           additionalProperties: true
+    OrganizationCurrentPatchRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        displayName:
+          type: string
+          minLength: 2
+          maxLength: 100
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 64
+        locale:
+          type: string
+          minLength: 2
+          maxLength: 35
+    OrganizationBrandingPatchRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        primaryColor:
+          type: string
+          pattern: '^#[0-9A-Fa-f]{6}$'
+        secondaryColor:
+          type: string
+          pattern: '^#[0-9A-Fa-f]{6}$'
+        accentColor:
+          type: string
+          pattern: '^#[0-9A-Fa-f]{6}$'
+        logoUrl:
+          type: string
+          format: uri
+        faviconUrl:
+          type: string
+          format: uri
+        supportEmail:
+          type: string
+          format: email
+    LocationView:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - organizationId
+      - code
+      - name
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+          description: Server-authored tenant id; never a client authority input
+        code:
+          type: string
+        name:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
     LocationCreateRequest:
       type: object
+      additionalProperties: false
+      description: >
+        P3-M2 — Flat location create. Aligns to public.locations (code, name only).
+        Does not accept parentId, address, or timeZone.
+      required:
+      - code
+      - name
       properties:
-        name:
-          type: string
         code:
           type: string
-        address:
-          type: object
-          additionalProperties: true
-        timeZone:
+          minLength: 1
+          maxLength: 64
+          pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$'
+        name:
           type: string
+          minLength: 1
+          maxLength: 200
+    LocationPatchRequest:
+      type: object
+      additionalProperties: false
+      description: P3-M2 — At least one of code, name required. Locations remain flat.
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+    DepartmentView:
+      type: object
+      additionalProperties: false
       required:
+      - id
+      - organizationId
+      - code
       - name
+      - parentId
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+          description: Server-authored tenant id; never a client authority input
+        code:
+          type: string
+        name:
+          type: string
+        parentId:
+          type: string
+          format: uuid
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
     DepartmentCreateRequest:
       type: object
+      additionalProperties: false
+      description: >
+        P3-M2 — Aligns to public.departments. Optional parentId must be an active
+        same-organization department. Does not accept locationId.
+      required:
+      - code
+      - name
       properties:
-        name:
-          type: string
         code:
           type: string
-        locationId: *id006
+          minLength: 1
+          maxLength: 64
+          pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        parentId:
+          type: string
+          format: uuid
+          nullable: true
+    DepartmentPatchRequest:
+      type: object
+      additionalProperties: false
+      description: >
+        P3-M2 — At least one field required. parentId null clears parent;
+        omitted leaves parent unchanged.
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        parentId:
+          type: string
+          format: uuid
+          nullable: true
+    SoftDeleteAck:
+      type: object
+      additionalProperties: false
       required:
-      - name
+      - id
+      - deletedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        deletedAt:
+          type: string
+          format: date-time
+    LocationListResponse:
+      type: object
+      additionalProperties: false
+      description: Paginated locations list (D-P3-M2-09)
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocationView'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+    DepartmentListResponse:
+      type: object
+      additionalProperties: false
+      description: Paginated departments list (same pagination contract as locations)
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DepartmentView'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+    DomainView:
+      type: object
+      additionalProperties: false
+      description: P3-M3 authenticated domain admin view
+      required:
+      - id
+      - organizationId
+      - hostname
+      - isPrimary
+      - verificationStatus
+      - challengeKind
+      - challengeExpiresAt
+      - verifiedAt
+      - revokedAt
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+          description: Server-authored; never a client authority input
+        hostname:
+          type: string
+        isPrimary:
+          type: boolean
+        verificationStatus:
+          type: string
+          enum:
+          - pending_verification
+          - verified
+          - revoked
+        challengeKind:
+          type: string
+          nullable: true
+          enum:
+          - dns_txt
+          - dev_only
+        challengeExpiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        verifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        revokedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    DomainListResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DomainView'
+    DomainRegisterRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - hostname
+      properties:
+        hostname:
+          type: string
+          minLength: 1
+          maxLength: 253
+          description: Lowercase canonical FQDN (punycode for IDN)
+          pattern: '^(?=.{1,253}$)(?!-)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
+        setAsPrimary:
+          type: boolean
+          default: false
+    DomainVerificationChallenge:
+      type: object
+      additionalProperties: false
+      description: >
+        P3-M3 C1/C2 — Returned only on verification issue/refresh. Contains one-time
+        plaintext challengeValue. DomainView never includes challengeValue.
+      required:
+      - domainId
+      - hostname
+      - verificationStatus
+      - challengeKind
+      - dnsTxtName
+      - challengeValue
+      - challengeExpiresAt
+      - developmentOnly
+      properties:
+        domainId:
+          type: string
+          format: uuid
+        hostname:
+          type: string
+        verificationStatus:
+          type: string
+          enum:
+          - pending_verification
+          - verified
+          - revoked
+        challengeKind:
+          type: string
+          enum:
+          - dns_txt
+          - dev_only
+        dnsTxtName:
+          type: string
+          nullable: true
+        challengeValue:
+          type: string
+          minLength: 16
+          maxLength: 256
+          description: Plaintext secret — issue/refresh only; store hash server-side
+        challengeExpiresAt:
+          type: string
+          format: date-time
+          description: Canonical challenge expiry field name (C2)
+        developmentOnly:
+          type: boolean
+    DomainVerificationConfirmRequest:
+      type: object
+      additionalProperties: false
+      description: Empty body; confirmation uses server-stored challenge state
+      properties: {}
+    DomainSetPrimaryRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - confirm
+      properties:
+        confirm:
+          type: boolean
+          enum:
+          - true
+    PublicBrandingView:
+      type: object
+      additionalProperties: false
+      description: >
+        D-P3-M3-07 public branding allowlist. Distinct from authenticated M1 branding
+        (excludes supportEmail and all private org fields).
+      required:
+      - primaryColor
+      - secondaryColor
+      - accentColor
+      - logoUrl
+      - faviconUrl
+      properties:
+        primaryColor:
+          type: string
+          nullable: true
+        secondaryColor:
+          type: string
+          nullable: true
+        accentColor:
+          type: string
+          nullable: true
+        logoUrl:
+          type: string
+          nullable: true
+        faviconUrl:
+          type: string
+          nullable: true
     UserCreateRequest:
       type: object
       properties:

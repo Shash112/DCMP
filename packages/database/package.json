@@ -1,0 +1,44 @@
+{
+  "name": "@dcmp/database",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DCMP Prisma schema and client (multi-file; staged SQL remains authoritative for RLS/DEFERRABLE/SECURITY DEFINER)",
+  "main": "./src/generated/client/index.js",
+  "types": "./src/generated/client/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/generated/client/index.d.ts",
+      "require": "./src/generated/client/index.js",
+      "default": "./src/generated/client/index.js"
+    },
+    "./client": {
+      "types": "./src/generated/client/index.d.ts",
+      "require": "./src/generated/client/index.js",
+      "default": "./src/generated/client/index.js"
+    }
+  },
+  "files": [
+    "prisma",
+    "src/index.ts",
+    "README.md"
+  ],
+  "scripts": {
+    "prisma:validate": "prisma validate --schema prisma",
+    "prisma:generate": "prisma generate --schema prisma",
+    "prisma:format": "prisma format --schema prisma",
+    "generate": "pnpm run prisma:generate",
+    "build": "pnpm run prisma:generate",
+    "typecheck": "pnpm run prisma:validate && tsc -p tsconfig.json --noEmit",
+    "lint": "eslint \"src/index.ts\""
+  },
+  "prisma": {
+    "schema": "prisma"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.16.0"
+  },
+  "devDependencies": {
+    "prisma": "^6.16.0",
+    "typescript": "^5.4.5"
+  }
+}

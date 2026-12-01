@@ -35,9 +35,22 @@ jobs:
 
       - name: Build Shared Workspace Packages
         run: pnpm run build:packages
+        env:
+          # Placeholder only — prisma generate does not connect; no secrets
+          DATABASE_URL: postgresql://dcmp_app@127.0.0.1:55432/dcmp_ci_placeholder
+
+      - name: Validate @dcmp/database Prisma schema
+        run: pnpm --filter @dcmp/database prisma:validate
+        env:
+          DATABASE_URL: postgresql://dcmp_app@127.0.0.1:55432/dcmp_ci_placeholder
 
       - name: Run TypeScript Checks
         run: pnpm run typecheck
+        env:
+          DATABASE_URL: postgresql://dcmp_app@127.0.0.1:55432/dcmp_ci_placeholder
+
+      - name: Run B4 database unit tests
+        run: pnpm --filter @dcmp/backend test:database:unit
 
   build-node-apps:
     name: Build NestJS & Next.js Apps
@@ -61,9 +74,14 @@ jobs:
 
       - name: Build Shared Workspace Packages
         run: pnpm run build:packages
+        env:
+          # Placeholder only — prisma generate does not connect; no secrets
+          DATABASE_URL: postgresql://dcmp_app@127.0.0.1:55432/dcmp_ci_placeholder
 
       - name: Build Applications (NestJS & Next.js)
         run: pnpm run build:apps
+        env:
+          DATABASE_URL: postgresql://dcmp_app@127.0.0.1:55432/dcmp_ci_placeholder
 
   test-flutter-mobile:
     name: Analyze & Test Flutter Mobile App

@@ -1,0 +1,85 @@
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model corrective_action_history {
+  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id    String             @db.Uuid
+  action_id          String             @db.Uuid
+  actor_id           String?            @db.Uuid
+  event_type         String
+  details            Json               @default("{}")
+  created_at         DateTime           @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  corrective_actions corrective_actions @relation(fields: [organization_id, action_id], references: [organization_id, id], onDelete: Cascade, onUpdate: NoAction)
+  users              users?             @relation(fields: [organization_id, actor_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model corrective_actions {
+  id                        String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id           String                      @db.Uuid
+  issue_id                  String                      @db.Uuid
+  assignee_id               String?                     @db.Uuid
+  title                     String
+  status                    String                      @default("OPEN")
+  due_at                    DateTime?                   @db.Timestamptz(6)
+  created_at                DateTime                    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  corrective_action_history corrective_action_history[]
+  users                     users?                      @relation(fields: [organization_id, assignee_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  issues                    issues                      @relation(fields: [organization_id, issue_id], references: [organization_id, id], onUpdate: NoAction)
+
+  @@unique([organization_id, id])
+}
+
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model issues {
+  id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id      String                @db.Uuid
+  inspection_id        String?               @db.Uuid
+  response_id          String?               @db.Uuid
+  title                String
+  severity             String                @default("MEDIUM")
+  status               String                @default("OPEN")
+  created_at           DateTime              @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  corrective_actions   corrective_actions[]
+  inspection_instances inspection_instances? @relation(fields: [organization_id, inspection_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  inspection_responses inspection_responses? @relation(fields: [organization_id, response_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organization_id, id])
+}
+
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sync_logs {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id String           @db.Uuid
+  operation_id    String?          @db.Uuid
+  device_id       String           @db.Uuid
+  level           String           @default("INFO")
+  message         String
+  created_at      DateTime         @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  mobile_devices  mobile_devices   @relation(fields: [organization_id, device_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  sync_operations sync_operations? @relation(fields: [organization_id, operation_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sync_operations {
+  id                  String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id     String         @db.Uuid
+  device_id           String         @db.Uuid
+  user_id             String         @db.Uuid
+  client_operation_id String
+  operation_type      String
+  payload             Json           @default("{}")
+  status              String         @default("PENDING")
+  created_at          DateTime       @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  sync_logs           sync_logs[]
+  mobile_devices      mobile_devices @relation(fields: [organization_id, device_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+  users               users          @relation(fields: [organization_id, user_id], references: [organization_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organization_id, client_operation_id])
+  @@unique([organization_id, id])
+}
