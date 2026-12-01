@@ -88,9 +88,7 @@ export const CustomerPermissionResolutionErrors = {
       HttpStatus.SERVICE_UNAVAILABLE,
       ERROR_CODES.INTERNAL_SERVER_ERROR,
     ),
-  prismaRuntimeUnavailable: (
-    message = 'Role and permission resolution is unavailable',
-  ) =>
+  prismaRuntimeUnavailable: (message = 'Role and permission resolution is unavailable') =>
     new CustomerPermissionResolutionException(
       'PRISMA_RUNTIME_UNAVAILABLE',
       message,

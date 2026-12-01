@@ -219,18 +219,14 @@ export const CUSTOMER_ROLE_CODES = [
 ] as const satisfies readonly CustomerRole[];
 
 /** Full baseline role set (Appendix A order). */
-export const ALL_BASELINE_ROLE_CODES = [
-  ...PLATFORM_ROLE_CODES,
-  ...CUSTOMER_ROLE_CODES,
-] as const;
+export const ALL_BASELINE_ROLE_CODES = [...PLATFORM_ROLE_CODES, ...CUSTOMER_ROLE_CODES] as const;
 
 /**
  * Documents authorization data-source authority (D3).
  * Runtime enforcement belongs to later C2 stages — this constant is documentation + type anchor only.
  */
 export const ROLE_STORE_AUTHORITY = {
-  authoritativeAssignmentPath:
-    'user_roles → roles → role_permissions → permissions' as const,
+  authoritativeAssignmentPath: 'user_roles → roles → role_permissions → permissions' as const,
   denormalizedFieldDeprecatedForAuthorization: 'users.roles' as const,
   denormalizedFieldTemporaryPurpose: 'login-helper compatibility only' as const,
   platformCatalogueTables: [
@@ -240,12 +236,7 @@ export const ROLE_STORE_AUTHORITY = {
     'platform_role_permissions',
     'platform_admin_role_assignments',
   ] as const,
-  customerCatalogueTables: [
-    'permissions',
-    'roles',
-    'role_permissions',
-    'user_roles',
-  ] as const,
+  customerCatalogueTables: ['permissions', 'roles', 'role_permissions', 'user_roles'] as const,
 } as const;
 
 /**

@@ -210,8 +210,7 @@ describe('Phase 2.2 C1 Password Recovery', () => {
       data?: { tokens: { refreshToken: string } };
       tokens?: { refreshToken: string };
     };
-    const refresh =
-      loginJson.data?.tokens?.refreshToken || loginJson.tokens?.refreshToken || '';
+    const refresh = loginJson.data?.tokens?.refreshToken || loginJson.tokens?.refreshToken || '';
     assert.ok(refresh);
 
     await http('POST', '/api/v1/auth/forgot-password', {
@@ -327,9 +326,8 @@ describe('Phase 2.2 C1 Password Recovery', () => {
   });
 
   test('noop notifier does not claim delivery (unit of adapter)', async () => {
-    const { NoopPasswordRecoveryNotifier } = await import(
-      '../notifications/password-recovery.notifier'
-    );
+    const { NoopPasswordRecoveryNotifier } =
+      await import('../notifications/password-recovery.notifier');
     const noop = new NoopPasswordRecoveryNotifier();
     const result = await noop.sendPasswordRecovery({
       email: EMAIL,

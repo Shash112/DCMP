@@ -86,8 +86,7 @@ describe('C2.2-S5-A platform permission resolution (postgres)', () => {
     // Without SELECT grants, Prisma cannot distinguish missing vs inactive admin.
     // Fail-closed DATABASE_FAILURE is required; empty allow is forbidden.
     await assert.rejects(
-      () =>
-        resolver.resolveEffectivePlatformPermissions({ adminId: UNKNOWN_ADMIN }),
+      () => resolver.resolveEffectivePlatformPermissions({ adminId: UNKNOWN_ADMIN }),
       (err: unknown) =>
         err instanceof PlatformPermissionResolutionException &&
         err.resolutionCode === 'DATABASE_FAILURE' &&

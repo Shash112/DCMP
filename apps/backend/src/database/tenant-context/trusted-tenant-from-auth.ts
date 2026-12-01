@@ -28,7 +28,11 @@ export function trustedTenantFromVerifiedAuth(
   if (!verified) {
     throw new Error('VerifiedAuthContext is required to build TrustedTenantContext');
   }
-  if (verified.source !== 'access_token' && verified.source !== 'session' && verified.source !== 'login') {
+  if (
+    verified.source !== 'access_token' &&
+    verified.source !== 'session' &&
+    verified.source !== 'login'
+  ) {
     throw new Error(`Unsupported VerifiedAuthContext.source: ${String(verified.source)}`);
   }
   if (!verified.organizationId || !ORGANIZATION_ID_UUID_RE.test(verified.organizationId)) {
@@ -46,13 +50,8 @@ export function trustedTenantFromVerifiedAuth(
       'Client-claimed organization does not match verified authentication organization',
     );
   }
-  if (
-    opts?.requestedOrganizationId &&
-    opts.requestedOrganizationId !== verified.organizationId
-  ) {
-    throw new Error(
-      'Requested organization does not match verified authentication organization',
-    );
+  if (opts?.requestedOrganizationId && opts.requestedOrganizationId !== verified.organizationId) {
+    throw new Error('Requested organization does not match verified authentication organization');
   }
 
   const ctx: TrustedTenantContext = {

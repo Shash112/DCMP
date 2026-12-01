@@ -31,9 +31,7 @@ import { PermissionsGuardException } from '../../../common/authorization/permiss
 const ADMIN = 'c22f0001-aaaa-4aaa-8aaa-aaaaaaaa0001';
 const ORG = 'c21baaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
-type PlatformReq = Partial<TenantRequest> &
-  RequestWithPlatformAuth &
-  Record<string, unknown>;
+type PlatformReq = Partial<TenantRequest> & RequestWithPlatformAuth & Record<string, unknown>;
 
 function makeContext(req: PlatformReq): ExecutionContext {
   const handler = function handler() {
@@ -157,9 +155,7 @@ describe('PlatformPermissionsGuard (unit — mocked allow-path)', () => {
     await assert.rejects(
       () =>
         guard.canActivate(
-          makeContext(
-            platformReq({}, { adminId: 'not-a-uuid', source: 'test_harness' }),
-          ),
+          makeContext(platformReq({}, { adminId: 'not-a-uuid', source: 'test_harness' })),
         ),
       (err: unknown) =>
         err instanceof PlatformPermissionsGuardException &&
@@ -186,8 +182,7 @@ describe('PlatformPermissionsGuard (unit — mocked allow-path)', () => {
           ),
         ),
       (err: unknown) =>
-        err instanceof PlatformPermissionsGuardException &&
-        err.guardCode === 'INVALID_PRINCIPAL',
+        err instanceof PlatformPermissionsGuardException && err.guardCode === 'INVALID_PRINCIPAL',
     );
   });
 
@@ -217,8 +212,7 @@ describe('PlatformPermissionsGuard (unit — mocked allow-path)', () => {
           ),
         ),
       (err: unknown) =>
-        err instanceof PlatformPermissionsGuardException &&
-        err.guardCode === 'PERMISSION_DENIED',
+        err instanceof PlatformPermissionsGuardException && err.guardCode === 'PERMISSION_DENIED',
     );
     const denial = audit.events.find((e) => e.category === 'AUTHZ_DENIAL');
     assert.ok(denial);
@@ -256,18 +250,14 @@ describe('PlatformPermissionsGuard (unit — mocked allow-path)', () => {
     const { guard } = makeGuard({
       meta: {
         mode: 'allOf',
-        permissions: [
-          PermissionKey.PLATFORM_DASHBOARD_READ,
-          PermissionKey.PLATFORM_AUDIT_READ,
-        ],
+        permissions: [PermissionKey.PLATFORM_DASHBOARD_READ, PermissionKey.PLATFORM_AUDIT_READ],
       },
       permissions: [PermissionKey.PLATFORM_DASHBOARD_READ],
     });
     await assert.rejects(
       () => guard.canActivate(makeContext(platformReq())),
       (err: unknown) =>
-        err instanceof PlatformPermissionsGuardException &&
-        err.guardCode === 'PERMISSION_DENIED',
+        err instanceof PlatformPermissionsGuardException && err.guardCode === 'PERMISSION_DENIED',
     );
   });
 
@@ -275,10 +265,7 @@ describe('PlatformPermissionsGuard (unit — mocked allow-path)', () => {
     const { guard } = makeGuard({
       meta: {
         mode: 'anyOf',
-        permissions: [
-          PermissionKey.PLATFORM_AUDIT_READ,
-          PermissionKey.PLATFORM_DASHBOARD_READ,
-        ],
+        permissions: [PermissionKey.PLATFORM_AUDIT_READ, PermissionKey.PLATFORM_DASHBOARD_READ],
       },
       permissions: [PermissionKey.PLATFORM_DASHBOARD_READ],
     });
@@ -293,8 +280,7 @@ describe('PlatformPermissionsGuard (unit — mocked allow-path)', () => {
     await assert.rejects(
       () => guard.canActivate(makeContext(platformReq())),
       (err: unknown) =>
-        err instanceof PlatformPermissionsGuardException &&
-        err.guardCode === 'PERMISSION_DENIED',
+        err instanceof PlatformPermissionsGuardException && err.guardCode === 'PERMISSION_DENIED',
     );
   });
 
@@ -351,8 +337,7 @@ describe('PlatformPermissionsGuard (unit — mocked allow-path)', () => {
     await assert.rejects(
       () => guard.canActivate(makeContext(platformReq())),
       (err: unknown) =>
-        err instanceof PlatformPermissionsGuardException &&
-        err.guardCode === 'MISSING_METADATA',
+        err instanceof PlatformPermissionsGuardException && err.guardCode === 'MISSING_METADATA',
     );
   });
 
@@ -363,8 +348,7 @@ describe('PlatformPermissionsGuard (unit — mocked allow-path)', () => {
     await assert.rejects(
       () => guard.canActivate(makeContext(platformReq())),
       (err: unknown) =>
-        err instanceof PlatformPermissionsGuardException &&
-        err.guardCode === 'INVALID_METADATA',
+        err instanceof PlatformPermissionsGuardException && err.guardCode === 'INVALID_METADATA',
     );
   });
 
@@ -380,8 +364,7 @@ describe('PlatformPermissionsGuard (unit — mocked allow-path)', () => {
     await assert.rejects(
       () => guard.canActivate(makeContext(platformReq())),
       (err: unknown) =>
-        err instanceof PlatformPermissionsGuardException &&
-        err.guardCode === 'PERMISSION_DENIED',
+        err instanceof PlatformPermissionsGuardException && err.guardCode === 'PERMISSION_DENIED',
     );
   });
 
@@ -423,8 +406,7 @@ describe('PlatformPermissionsGuard (unit — mocked allow-path)', () => {
           ),
         ),
       (err: unknown) =>
-        err instanceof PlatformPermissionsGuardException &&
-        err.guardCode === 'PERMISSION_DENIED',
+        err instanceof PlatformPermissionsGuardException && err.guardCode === 'PERMISSION_DENIED',
     );
     const call = resolver.resolveEffectivePlatformPermissions.mock.calls[0]
       ?.arguments as unknown as [{ adminId: string }];
@@ -441,9 +423,7 @@ describe('Customer PermissionsGuard reciprocity (no customer code changes)', () 
       })),
     } as unknown as Reflector;
     const resolver = {
-      resolveEffectivePermissionKeys: mock.fn(async () => [
-        PermissionKey.CUSTOMER_ROLES_READ,
-      ]),
+      resolveEffectivePermissionKeys: mock.fn(async () => [PermissionKey.CUSTOMER_ROLES_READ]),
     } as unknown as CustomerPermissionResolutionService;
     const audit = new AuthAuditService();
     const customerGuard = new PermissionsGuard(reflector, resolver, audit);
@@ -460,8 +440,9 @@ describe('Customer PermissionsGuard reciprocity (no customer code changes)', () 
         (err instanceof PermissionsGuardException && err.getStatus() === 403),
     );
     assert.equal(
-      (resolver.resolveEffectivePermissionKeys as unknown as ReturnType<typeof mock.fn>)
-        .mock.callCount(),
+      (
+        resolver.resolveEffectivePermissionKeys as unknown as ReturnType<typeof mock.fn>
+      ).mock.callCount(),
       0,
     );
   });

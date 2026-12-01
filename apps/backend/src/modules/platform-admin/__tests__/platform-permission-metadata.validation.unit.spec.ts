@@ -29,10 +29,7 @@ describe('platform permission metadata validation (unit)', () => {
   it('accepts valid anyOf metadata', () => {
     const meta = assertValidRequirePlatformPermissionsMetadata({
       mode: 'anyOf',
-      permissions: [
-        PermissionKey.PLATFORM_DASHBOARD_READ,
-        PermissionKey.PLATFORM_AUDIT_READ,
-      ],
+      permissions: [PermissionKey.PLATFORM_DASHBOARD_READ, PermissionKey.PLATFORM_AUDIT_READ],
     });
     assert.equal(meta.mode, 'anyOf');
     assert.equal(meta.permissions.length, 2);
@@ -45,8 +42,7 @@ describe('platform permission metadata validation (unit)', () => {
           permissions: [PermissionKey.PLATFORM_DASHBOARD_READ],
         }),
       (err: unknown) =>
-        err instanceof PlatformPermissionMetadataValidationError &&
-        err.code === 'MISSING_MODE',
+        err instanceof PlatformPermissionMetadataValidationError && err.code === 'MISSING_MODE',
     );
   });
 
@@ -58,8 +54,7 @@ describe('platform permission metadata validation (unit)', () => {
           permissions: [PermissionKey.PLATFORM_DASHBOARD_READ],
         }),
       (err: unknown) =>
-        err instanceof PlatformPermissionMetadataValidationError &&
-        err.code === 'UNKNOWN_MODE',
+        err instanceof PlatformPermissionMetadataValidationError && err.code === 'UNKNOWN_MODE',
     );
   });
 
@@ -161,18 +156,12 @@ describe('RequirePlatformPermissions decorator (unit)', () => {
         /* noop */
       }
     }
-    const meta = Reflect.getMetadata(
-      REQUIRE_PLATFORM_PERMISSIONS_KEY,
-      Probe.prototype.handler,
-    );
+    const meta = Reflect.getMetadata(REQUIRE_PLATFORM_PERMISSIONS_KEY, Probe.prototype.handler);
     assert.deepEqual(meta, {
       mode: 'allOf',
       permissions: [PermissionKey.PLATFORM_DASHBOARD_READ],
     });
-    assert.equal(
-      Reflect.getMetadata(REQUIRE_PERMISSIONS_KEY, Probe.prototype.handler),
-      undefined,
-    );
+    assert.equal(Reflect.getMetadata(REQUIRE_PERMISSIONS_KEY, Probe.prototype.handler), undefined);
   });
 
   it('throws on invalid metadata at decoration time', () => {

@@ -336,9 +336,7 @@ describe('Departments controller (postgres integration)', () => {
     const data = list.body.data as Record<string, unknown>;
     assert.equal(data.page, 1);
     assert.equal(data.pageSize, 50);
-    assert.ok(
-      (data.items as Array<Record<string, unknown>>).some((i) => i.id === dept.id),
-    );
+    assert.ok((data.items as Array<Record<string, unknown>>).some((i) => i.id === dept.id));
   });
 
   it('2. duplicate code → 409; same-org parent OK; cross-tenant parent → 400', async () => {
@@ -430,10 +428,7 @@ describe('Departments controller (postgres integration)', () => {
       body: { parentId: midId },
     });
     assert.equal(cycle.status, 400, JSON.stringify(cycle.body));
-    assert.match(
-      String((cycle.body.error as Record<string, unknown>).message),
-      /cycle/i,
-    );
+    assert.match(String((cycle.body.error as Record<string, unknown>).message), /cycle/i);
   });
 
   it('4. soft-delete blocked by active children; no cascade; success when clear', async () => {
@@ -535,10 +530,7 @@ describe('Departments controller (postgres integration)', () => {
       (blocked.body.error as Record<string, unknown>).code,
       ERROR_CODES.RESOURCE_HAS_DEPENDENCIES,
     );
-    assert.match(
-      String((blocked.body.error as Record<string, unknown>).message),
-      /team/i,
-    );
+    assert.match(String((blocked.body.error as Record<string, unknown>).message), /team/i);
 
     await tenants.run(
       { organizationId: ORG_A, source: 'test_harness', userId: ADMIN_A },
@@ -570,10 +562,7 @@ describe('Departments controller (postgres integration)', () => {
     trackA(idA);
     trackB(idB);
 
-    assert.equal(
-      (await request('GET', '/api/v1/departments', { auth: null })).status,
-      401,
-    );
+    assert.equal((await request('GET', '/api/v1/departments', { auth: null })).status, 401);
     assert.equal(
       (
         await request('GET', '/api/v1/departments', {
@@ -662,8 +651,7 @@ describe('Departments controller (postgres integration)', () => {
     }
 
     assert.equal(
-      (await request('GET', `/api/v1/departments/${randomUUID()}`, { auth: adminA() }))
-        .status,
+      (await request('GET', `/api/v1/departments/${randomUUID()}`, { auth: adminA() })).status,
       404,
     );
   });

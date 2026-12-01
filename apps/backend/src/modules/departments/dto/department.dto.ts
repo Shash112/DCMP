@@ -1,9 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import type {
-  DepartmentListResponse,
-  DepartmentView,
-  SoftDeleteAck,
-} from '@dcmp/shared-types';
+import type { DepartmentListResponse, DepartmentView, SoftDeleteAck } from '@dcmp/shared-types';
 
 export class DepartmentViewDto implements DepartmentView {
   @ApiProperty({ format: 'uuid' })

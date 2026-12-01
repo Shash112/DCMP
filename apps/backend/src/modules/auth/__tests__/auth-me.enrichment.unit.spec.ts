@@ -55,13 +55,7 @@ describe('AuthController.me enrichment (unit)', () => {
       roles: ['ORG_ADMIN'],
       permissions: ['customer.roles.read', 'customer.users.read'],
     });
-    assert.deepEqual(Object.keys(body).sort(), [
-      'orgId',
-      'permissions',
-      'roles',
-      'sid',
-      'sub',
-    ]);
+    assert.deepEqual(Object.keys(body).sort(), ['orgId', 'permissions', 'roles', 'sid', 'sub']);
     assert.equal(resolveAssignedRolesAndEffectivePermissions.mock.callCount(), 1);
   });
 

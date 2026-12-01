@@ -104,10 +104,7 @@ describe('MP-P2-08 D-lite GET /roles authenticated HTTP isolation', () => {
 
     // Bridge readiness: auth users must exist with matching UUIDs.
     for (const email of [ADMIN_A_EMAIL, ADMIN_B_EMAIL, EMPLOYEE_A_EMAIL]) {
-      const found = await store.findUserForLogin(
-        email,
-        email.includes('-a@') ? ORG_A : ORG_B,
-      );
+      const found = await store.findUserForLogin(email, email.includes('-a@') ? ORG_A : ORG_B);
       assert.equal(found.status, 'found', `bridge user missing for ${email}`);
       assert.ok(found.user?.passwordHash, `login-ready hash missing for ${email}`);
     }

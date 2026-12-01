@@ -24,13 +24,15 @@ function tenant(): TrustedTenantContext {
   };
 }
 
-function row(overrides: Partial<{
-  id: string;
-  organization_id: string;
-  code: string;
-  name: string;
-  created_at: Date;
-}> = {}) {
+function row(
+  overrides: Partial<{
+    id: string;
+    organization_id: string;
+    code: string;
+    name: string;
+    created_at: Date;
+  }> = {},
+) {
   return {
     id: LOC_ID,
     organization_id: ORG,
@@ -129,10 +131,7 @@ describe('LocationsService (unit)', () => {
       fn({ locations: { create } }),
     );
     const audit = new AuthAuditService();
-    const svc = new LocationsService(
-      { run } as unknown as TenantTransactionService,
-      audit,
-    );
+    const svc = new LocationsService({ run } as unknown as TenantTransactionService, audit);
     const result = await svc.create(tenant(), { code: 'A1', name: 'Alpha' });
     assert.equal(result.code, 'A1');
     assert.equal(result.organizationId, ORG);
@@ -190,10 +189,7 @@ describe('LocationsService (unit)', () => {
       fn({ locations: { findFirst, update } }),
     );
     const audit = new AuthAuditService();
-    const svc = new LocationsService(
-      { run } as unknown as TenantTransactionService,
-      audit,
-    );
+    const svc = new LocationsService({ run } as unknown as TenantTransactionService, audit);
     const result = await svc.patch(tenant(), LOC_ID, { name: 'Renamed' });
     assert.equal(result.name, 'Renamed');
     assert.ok(audit.events.some((e) => e.category === 'LOCATION_UPDATE'));
@@ -210,10 +206,7 @@ describe('LocationsService (unit)', () => {
       fn({ locations: { findFirst, update } }),
     );
     const audit = new AuthAuditService();
-    const svc = new LocationsService(
-      { run } as unknown as TenantTransactionService,
-      audit,
-    );
+    const svc = new LocationsService({ run } as unknown as TenantTransactionService, audit);
     const ack = await svc.softDelete(tenant(), LOC_ID);
     assert.equal(ack.id, LOC_ID);
     assert.ok(typeof ack.deletedAt === 'string');

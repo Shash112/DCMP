@@ -28,10 +28,7 @@ const EMPLOYEE_A = 'c22a0002-aaaa-4aaa-8aaa-aaaaaaaa0002';
 const ADMIN_B = 'c22b0001-bbbb-4bbb-8bbb-bbbbbbbb0001';
 const EMPLOYEE_B = 'c22b0002-bbbb-4bbb-8bbb-bbbbbbbb0002';
 
-function makeContext(
-  req: Partial<TenantRequest>,
-  _meta: unknown,
-): ExecutionContext {
+function makeContext(req: Partial<TenantRequest>, _meta: unknown): ExecutionContext {
   return {
     switchToHttp: () => ({ getRequest: () => req }),
     getHandler: () => function handler() {},
@@ -67,8 +64,7 @@ describe('PermissionsGuard + S1 (postgres integration)', () => {
     audit = new AuthAuditService();
     await prisma.onModuleInit();
 
-    guardFactory = (meta: unknown) =>
-      new PermissionsGuard(makeReflector(meta), resolver, audit);
+    guardFactory = (meta: unknown) => new PermissionsGuard(makeReflector(meta), resolver, audit);
   });
 
   after(async () => {

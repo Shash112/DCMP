@@ -161,7 +161,9 @@ describe('C2.0 canonical permission catalogue', () => {
   });
 
   it('PermissionKey enum values equal the ordered catalogue with no extras', () => {
-    const enumValues = Object.values(PermissionKey).filter((v) => typeof v === 'string') as string[];
+    const enumValues = Object.values(PermissionKey).filter(
+      (v) => typeof v === 'string',
+    ) as string[];
     assert.deepEqual(enumValues.sort(), [...ALL_PERMISSION_KEYS].sort());
   });
 

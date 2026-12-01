@@ -13,9 +13,7 @@ import {
 
 const ADMIN = 'c22f0001-aaaa-4aaa-8aaa-aaaaaaaa0001';
 
-function assignmentRows(
-  entries: Array<{ roleName: string; keys: string[] }>,
-) {
+function assignmentRows(entries: Array<{ roleName: string; keys: string[] }>) {
   return entries.map(({ roleName, keys }) => ({
     platform_roles: {
       name: roleName,
@@ -34,9 +32,7 @@ function mockPrisma(handlers: {
   const tx = {
     platform_admins: {
       findFirst: mock.fn(async () =>
-        handlers.findAdmin
-          ? handlers.findAdmin()
-          : { id: ADMIN, is_active: true },
+        handlers.findAdmin ? handlers.findAdmin() : { id: ADMIN, is_active: true },
       ),
     },
     platform_admin_role_assignments: {
@@ -54,8 +50,7 @@ function mockPrisma(handlers: {
   };
 
   const $transaction =
-    handlers.transactionImpl ||
-    (async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx));
+    handlers.transactionImpl || (async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx));
 
   const prisma = {
     $transaction: mock.fn($transaction),
@@ -181,20 +176,13 @@ describe('PlatformPermissionResolutionService (unit)', () => {
           assignmentRows([
             {
               roleName: 'PLATFORM_OPS_ADMIN',
-              keys: [
-                'platform.dashboard.read',
-                'customer.roles.read',
-                'platform.audit.read',
-              ],
+              keys: ['platform.dashboard.read', 'customer.roles.read', 'platform.audit.read'],
             },
           ]),
       });
       const svc = new PlatformPermissionResolutionService(prisma);
       const result = await svc.resolveEffectivePlatformPermissions({ adminId: ADMIN });
-      assert.deepEqual(result.permissions, [
-        'platform.audit.read',
-        'platform.dashboard.read',
-      ]);
+      assert.deepEqual(result.permissions, ['platform.audit.read', 'platform.dashboard.read']);
       assert.equal(
         result.permissions.some((k) => k.startsWith('customer.')),
         false,
@@ -228,11 +216,7 @@ describe('PlatformPermissionResolutionService (unit)', () => {
       const svc = new PlatformPermissionResolutionService(prisma);
       const result = await svc.resolveEffectivePlatformPermissions({ adminId: ADMIN });
       assert.deepEqual(result.roles, ['PLATFORM_AUDITOR', 'PLATFORM_SUPPORT']);
-      assert.deepEqual(result.permissions, [
-        'platform.alpha',
-        'platform.mid',
-        'platform.zebra',
-      ]);
+      assert.deepEqual(result.permissions, ['platform.alpha', 'platform.mid', 'platform.zebra']);
     });
   });
 
@@ -250,9 +234,7 @@ describe('PlatformPermissionResolutionService (unit)', () => {
     it('admin and assignment queries use the same transaction client', async () => {
       const clients: unknown[] = [];
       const { prisma } = mockPrisma({
-        transactionImpl: (async (
-          fn: (client: unknown) => Promise<unknown>,
-        ) => {
+        transactionImpl: (async (fn: (client: unknown) => Promise<unknown>) => {
           const tx = {
             platform_admins: {
               findFirst: mock.fn(async () => {

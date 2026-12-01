@@ -24,8 +24,7 @@ export interface VerifiedPlatformAuthContext {
   source: VerifiedPlatformAuthSource;
 }
 
-export const EFFECTIVE_PLATFORM_PERMISSIONS_REQ_KEY =
-  'dcmpEffectivePlatformPermissions' as const;
+export const EFFECTIVE_PLATFORM_PERMISSIONS_REQ_KEY = 'dcmpEffectivePlatformPermissions' as const;
 
 export type RequestWithPlatformAuth = {
   verifiedPlatformAuth?: VerifiedPlatformAuthContext;

@@ -102,7 +102,10 @@ describe('C1.1 PostgreSQL password recovery', () => {
 
   function hashToken(raw: string): string {
     return createHash('sha256')
-      .update(`${process.env.DCMP_PASSWORD_RECOVERY_PEPPER || TEST_PASSWORD_RECOVERY_PEPPER}:${raw}`, 'utf8')
+      .update(
+        `${process.env.DCMP_PASSWORD_RECOVERY_PEPPER || TEST_PASSWORD_RECOVERY_PEPPER}:${raw}`,
+        'utf8',
+      )
       .digest('hex');
   }
 
@@ -248,9 +251,11 @@ describe('C1.1 PostgreSQL password recovery', () => {
     });
     const loginText = await loginRes.text();
     assert.ok(loginRes.status === 200 || loginRes.status === 201, loginText);
-    const data = (JSON.parse(loginText) as {
-      data?: { tokens: { refreshToken: string; accessToken: string } };
-    }).data;
+    const data = (
+      JSON.parse(loginText) as {
+        data?: { tokens: { refreshToken: string; accessToken: string } };
+      }
+    ).data;
     assert.ok(data?.tokens?.refreshToken);
     return {
       refresh: data!.tokens.refreshToken,

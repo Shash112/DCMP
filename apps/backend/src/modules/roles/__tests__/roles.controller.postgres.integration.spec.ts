@@ -198,9 +198,7 @@ describe('GET /roles controller (postgres integration)', () => {
       auth: { organizationId: ORG_B, userId: ADMIN_B, source: 'access_token' },
     });
     assert.equal(orgB.status, 200);
-    const aIds = new Set(
-      (orgA.body.data as Array<{ id: string }>).map((r) => r.id),
-    );
+    const aIds = new Set((orgA.body.data as Array<{ id: string }>).map((r) => r.id));
     const bData = orgB.body.data as Array<{ id: string; name: string }>;
     for (const row of bData) {
       assert.equal(aIds.has(row.id), false);

@@ -22,18 +22,10 @@ const prismaRuntimeEnabled = process.env.DCMP_PRISMA_RUNTIME === 'true';
   imports: prismaRuntimeEnabled ? [forwardRef(() => AuthModule)] : [],
   controllers: prismaRuntimeEnabled ? [PlatformMeController] : [],
   providers: prismaRuntimeEnabled
-    ? [
-        PlatformPermissionResolutionService,
-        PlatformPermissionsGuard,
-        VerifiedPlatformAuthGuard,
-      ]
+    ? [PlatformPermissionResolutionService, PlatformPermissionsGuard, VerifiedPlatformAuthGuard]
     : [],
   exports: prismaRuntimeEnabled
-    ? [
-        PlatformPermissionResolutionService,
-        PlatformPermissionsGuard,
-        VerifiedPlatformAuthGuard,
-      ]
+    ? [PlatformPermissionResolutionService, PlatformPermissionsGuard, VerifiedPlatformAuthGuard]
     : [],
 })
 export class PlatformAdminModule {}

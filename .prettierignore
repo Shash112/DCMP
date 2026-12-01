@@ -11,3 +11,6 @@ docs/*.docx
 docs/*.png
 docs/*.yaml
 packages/database/src/generated/
+doc/
+infrastructure/**/*.md
+pnpm-lock.yaml

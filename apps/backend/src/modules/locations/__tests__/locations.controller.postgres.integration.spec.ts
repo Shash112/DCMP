@@ -390,10 +390,7 @@ describe('Locations controller (postgres integration)', () => {
   it('5. missing auth → 401; employee without manage → 403', async () => {
     const unauth = await request('GET', '/api/v1/locations', { auth: null });
     assert.equal(unauth.status, 401);
-    assert.equal(
-      (unauth.body.error as Record<string, unknown>).code,
-      ERROR_CODES.UNAUTHENTICATED,
-    );
+    assert.equal((unauth.body.error as Record<string, unknown>).code, ERROR_CODES.UNAUTHENTICATED);
 
     const denied = await request('GET', '/api/v1/locations', {
       auth: {
@@ -512,11 +509,9 @@ describe('Locations controller (postgres integration)', () => {
     trackA(id1);
     trackA(id2);
 
-    const list = await request(
-      'GET',
-      `/api/v1/locations?sortBy=name&sortOrder=asc&pageSize=100`,
-      { auth: adminA() },
-    );
+    const list = await request('GET', `/api/v1/locations?sortBy=name&sortOrder=asc&pageSize=100`, {
+      auth: adminA(),
+    });
     assert.equal(list.status, 200);
     const items = (list.body.data as Record<string, unknown>).items as Array<
       Record<string, unknown>
@@ -524,10 +519,7 @@ describe('Locations controller (postgres integration)', () => {
     const tied = items.filter((i) => i.name === name);
     assert.ok(tied.length >= 2);
     for (let i = 1; i < tied.length; i++) {
-      assert.ok(
-        String(tied[i - 1]!.id) <= String(tied[i]!.id),
-        'id ASC tie-breaker violated',
-      );
+      assert.ok(String(tied[i - 1]!.id) <= String(tied[i]!.id), 'id ASC tie-breaker violated');
     }
 
     // unused uuid still 404

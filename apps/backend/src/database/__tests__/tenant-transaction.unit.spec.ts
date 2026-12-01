@@ -55,11 +55,7 @@ describe('TenantTransactionService (B4 unit)', () => {
     };
     const svc = new TenantTransactionService(prisma as unknown as PrismaService);
     await assert.rejects(
-      () =>
-        svc.run(
-          { organizationId: ORG, source: 'header' as 'test_harness' },
-          async () => null,
-        ),
+      () => svc.run({ organizationId: ORG, source: 'header' as 'test_harness' }, async () => null),
       /Untrusted/,
     );
     assert.equal(prisma.$transaction.mock.callCount(), 0);
@@ -67,11 +63,13 @@ describe('TenantTransactionService (B4 unit)', () => {
 
   it('propagates callback errors (transaction rollback is Prisma responsibility)', async () => {
     const prisma = {
-      $transaction: mock.fn(async (fn: (client: { $executeRaw: () => Promise<number> }) => Promise<unknown>) => {
-        return fn({
-          $executeRaw: async () => 0,
-        });
-      }),
+      $transaction: mock.fn(
+        async (fn: (client: { $executeRaw: () => Promise<number> }) => Promise<unknown>) => {
+          return fn({
+            $executeRaw: async () => 0,
+          });
+        },
+      ),
     };
     const svc = new TenantTransactionService(prisma as unknown as PrismaService);
     await assert.rejects(

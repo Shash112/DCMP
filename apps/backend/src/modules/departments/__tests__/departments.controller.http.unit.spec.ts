@@ -132,8 +132,7 @@ describe('Departments controller (HTTP unit / mocked)', () => {
           ...view,
           code: parsed.data.code ?? view.code,
           name: parsed.data.name ?? view.name,
-          parentId:
-            parsed.data.parentId === undefined ? view.parentId : parsed.data.parentId,
+          parentId: parsed.data.parentId === undefined ? view.parentId : parsed.data.parentId,
         };
       }),
       softDelete: mock.fn(async (tenant: TrustedTenantContext) => {

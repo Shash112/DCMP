@@ -3,10 +3,7 @@
  * Field allowlists are intentional; do not expand without Product Owner approval.
  */
 
-export type DomainVerificationStatus =
-  | 'pending_verification'
-  | 'verified'
-  | 'revoked';
+export type DomainVerificationStatus = 'pending_verification' | 'verified' | 'revoked';
 
 export type DomainChallengeKind = 'dns_txt' | 'dev_only';
 

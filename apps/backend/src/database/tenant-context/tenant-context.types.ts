@@ -24,7 +24,9 @@ export function assertTrustedTenantContext(ctx: TrustedTenantContext): void {
     throw new Error('TrustedTenantContext is required');
   }
   if (ctx.source !== 'verified_auth' && ctx.source !== 'test_harness') {
-    throw new Error(`Untrusted tenant context source: ${String((ctx as { source?: string }).source)}`);
+    throw new Error(
+      `Untrusted tenant context source: ${String((ctx as { source?: string }).source)}`,
+    );
   }
   if (!ctx.organizationId || typeof ctx.organizationId !== 'string') {
     throw new Error('TrustedTenantContext.organizationId is required');

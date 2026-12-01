@@ -6,10 +6,7 @@ import {
   type PatchOrganizationBrandingInput,
   type PatchOrganizationCurrentInput,
 } from '@dcmp/validation-schemas';
-import type {
-  OrganizationBrandingView,
-  OrganizationCurrentProfile,
-} from '@dcmp/shared-types';
+import type { OrganizationBrandingView, OrganizationCurrentProfile } from '@dcmp/shared-types';
 import {
   TenantTransactionService,
   type TrustedTenantContext,

@@ -44,9 +44,7 @@ function mockTenants(handlers: {
 }) {
   const tx = {
     users: {
-      findFirst: mock.fn(async () =>
-        handlers.findUser ? handlers.findUser() : { id: USER },
-      ),
+      findFirst: mock.fn(async () => (handlers.findUser ? handlers.findUser() : { id: USER })),
     },
     user_roles: {
       findMany: mock.fn(async () =>
@@ -219,11 +217,7 @@ describe('CustomerPermissionResolutionService (unit)', () => {
     it('returns correct customer permissions including customer.roles.read', async () => {
       const { tenants } = mockTenants({
         findAssignments: async () =>
-          assignmentRows([
-            'customer.users.read',
-            'customer.roles.read',
-            'customer.dashboard.read',
-          ]),
+          assignmentRows(['customer.users.read', 'customer.roles.read', 'customer.dashboard.read']),
       });
       const svc = new CustomerPermissionResolutionService(tenants);
       const keys = await svc.resolveEffectivePermissionKeys({
@@ -231,7 +225,10 @@ describe('CustomerPermissionResolutionService (unit)', () => {
         userId: USER,
       });
       assert.ok(keys.includes('customer.roles.read'));
-      assert.deepEqual(keys, [...keys].sort((a, b) => a.localeCompare(b)));
+      assert.deepEqual(
+        keys,
+        [...keys].sort((a, b) => a.localeCompare(b)),
+      );
     });
 
     it('employee fixture shape does not receive customer.roles.read', async () => {
@@ -260,11 +257,7 @@ describe('CustomerPermissionResolutionService (unit)', () => {
         userId: USER,
       });
       assert.equal(keys.filter((k) => k === 'customer.roles.read').length, 1);
-      assert.deepEqual(keys, [
-        'customer.audit.read',
-        'customer.roles.read',
-        'customer.users.read',
-      ]);
+      assert.deepEqual(keys, ['customer.audit.read', 'customer.roles.read', 'customer.users.read']);
     });
 
     it('results are deterministically sorted', async () => {
@@ -302,11 +295,7 @@ describe('CustomerPermissionResolutionService (unit)', () => {
     it('never returns platform permission keys', async () => {
       const { tenants } = mockTenants({
         findAssignments: async () =>
-          assignmentRows([
-            'platform.admins.manage',
-            'customer.roles.read',
-            'platform.audit.read',
-          ]),
+          assignmentRows(['platform.admins.manage', 'customer.roles.read', 'platform.audit.read']),
       });
       const svc = new CustomerPermissionResolutionService(tenants);
       const keys = await svc.resolveEffectivePermissionKeys({
@@ -314,7 +303,10 @@ describe('CustomerPermissionResolutionService (unit)', () => {
         userId: USER,
       });
       assert.deepEqual(keys, ['customer.roles.read']);
-      assert.equal(keys.some((k) => k.startsWith('platform.')), false);
+      assert.equal(
+        keys.some((k) => k.startsWith('platform.')),
+        false,
+      );
     });
   });
 

@@ -60,9 +60,7 @@ class TestVerifiedAuthGuard implements CanActivate {
   }
 }
 
-type SettingsSnapshot =
-  | { existed: false }
-  | { existed: true; settings: unknown };
+type SettingsSnapshot = { existed: false } | { existed: true; settings: unknown };
 
 describe('Organizations controller (postgres integration)', () => {
   let app: INestApplication;
@@ -71,7 +69,12 @@ describe('Organizations controller (postgres integration)', () => {
   let audit: AuthAuditService;
   let prisma: PrismaService;
   let tenants: TenantTransactionService;
-  let originalOrgA: { display_name: string; timezone: string; locale: string; logo_url: string | null };
+  let originalOrgA: {
+    display_name: string;
+    timezone: string;
+    locale: string;
+    logo_url: string | null;
+  };
   let originalOrgASettings: SettingsSnapshot = { existed: false };
   let originalOrgBLogo: string | null = null;
   let originalOrgBSettings: SettingsSnapshot = { existed: false };
@@ -112,9 +115,7 @@ describe('Organizations controller (postgres integration)', () => {
   ): Promise<void> {
     if (snap.existed) {
       const settings =
-        snap.settings && typeof snap.settings === 'object'
-          ? (snap.settings as object)
-          : {};
+        snap.settings && typeof snap.settings === 'object' ? (snap.settings as object) : {};
       await tx.organization_settings.upsert({
         where: { organization_id: organizationId },
         create: { organization_id: organizationId, settings },
@@ -582,10 +583,7 @@ describe('Organizations controller (postgres integration)', () => {
 
     const aBrand = await request('GET', '/api/v1/organizations/branding', { auth: adminA() });
     assert.equal(aBrand.status, 200);
-    assert.notEqual(
-      (aBrand.body.data as Record<string, unknown>).logoUrl,
-      bBrandBefore.logoUrl,
-    );
+    assert.notEqual((aBrand.body.data as Record<string, unknown>).logoUrl, bBrandBefore.logoUrl);
 
     // Org A profile patch must not alter Org B profile.
     await request('PATCH', '/api/v1/organizations/current', {

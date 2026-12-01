@@ -34,9 +34,7 @@ export function isPermissionEvaluationMode(value: unknown): value is PermissionE
  * Validate and normalize RequirePermissions metadata.
  * Fail closed on empty, duplicate, unknown, or platform-namespace keys.
  */
-export function assertValidRequirePermissionsMetadata(
-  raw: unknown,
-): RequirePermissionsMetadata {
+export function assertValidRequirePermissionsMetadata(raw: unknown): RequirePermissionsMetadata {
   if (raw == null) {
     throw new PermissionMetadataValidationError(
       'MISSING_METADATA',

@@ -64,11 +64,7 @@ export interface StoredPasswordRecoveryToken {
 }
 
 export type ConsumePasswordRecoveryResult =
-  | 'OK'
-  | 'INVALID'
-  | 'EXPIRED'
-  | 'CONSUMED'
-  | 'SUPERSEDED';
+  'OK' | 'INVALID' | 'EXPIRED' | 'CONSUMED' | 'SUPERSEDED';
 
 export interface AuthStore {
   /** Organization-aware login lookup — never silently picks among multi-org emails. */

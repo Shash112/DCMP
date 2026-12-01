@@ -35,10 +35,7 @@ describe('OrganizationsService (unit)', () => {
       fn({ organizations: { findFirst } }),
     );
     const audit = new AuthAuditService();
-    const svc = new OrganizationsService(
-      { run } as unknown as TenantTransactionService,
-      audit,
-    );
+    const svc = new OrganizationsService({ run } as unknown as TenantTransactionService, audit);
     const result = await svc.getCurrent(tenant());
     assert.deepEqual(result, {
       id: ORG,
@@ -87,10 +84,7 @@ describe('OrganizationsService (unit)', () => {
       fn({ organizations: { findFirst, update } }),
     );
     const audit = new AuthAuditService();
-    const svc = new OrganizationsService(
-      { run } as unknown as TenantTransactionService,
-      audit,
-    );
+    const svc = new OrganizationsService({ run } as unknown as TenantTransactionService, audit);
     const result = await svc.patchCurrent(tenant(), {
       displayName: 'Renamed',
       timezone: 'America/New_York',
@@ -200,10 +194,7 @@ describe('OrganizationsService (unit)', () => {
     );
 
     const audit = new AuthAuditService();
-    const svc = new OrganizationsService(
-      { run } as unknown as TenantTransactionService,
-      audit,
-    );
+    const svc = new OrganizationsService({ run } as unknown as TenantTransactionService, audit);
     const result = await svc.patchBranding(tenant(), {
       primaryColor: '#0B5FFF',
       logoUrl: 'https://cdn.example/new-logo.png',
@@ -254,10 +245,7 @@ describe('OrganizationsService (unit)', () => {
       throw new Error('audit sink unavailable');
     }) as AuthAuditService['record'];
 
-    const svc = new OrganizationsService(
-      { run } as unknown as TenantTransactionService,
-      audit,
-    );
+    const svc = new OrganizationsService({ run } as unknown as TenantTransactionService, audit);
     const result = await svc.patchCurrent(tenant(), { displayName: 'Still Saved' });
     assert.equal(result.displayName, 'Still Saved');
     assert.equal(result.status, 'ACTIVE');

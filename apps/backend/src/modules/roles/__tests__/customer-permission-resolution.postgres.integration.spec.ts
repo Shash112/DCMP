@@ -67,7 +67,10 @@ describe('C2.2-S1 customer permission resolution (postgres)', () => {
     });
     assert.ok(keys.includes(PILOT), `expected ${PILOT} in ${JSON.stringify(keys)}`);
     assert.ok(keys.every((k) => k.startsWith('customer.')));
-    assert.deepEqual(keys, [...keys].sort((a, b) => a.localeCompare(b)));
+    assert.deepEqual(
+      keys,
+      [...keys].sort((a, b) => a.localeCompare(b)),
+    );
   });
 
   it('Org A Employee does not resolve customer.roles.read', async () => {
@@ -172,7 +175,10 @@ describe('C2.2-S1 customer permission resolution (postgres)', () => {
       tenant,
       userId: ADMIN_A,
     });
-    assert.equal(keys.some((k) => k.startsWith('platform.')), false);
+    assert.equal(
+      keys.some((k) => k.startsWith('platform.')),
+      false,
+    );
   });
 
   it('does not mutate fixtures (tenant-scoped counts stable; resolve is read-only)', async () => {
@@ -224,7 +230,10 @@ describe('C2.2-S1 customer permission resolution (postgres)', () => {
         userId: ADMIN_A,
       });
       assert.ok(result.roles.includes('ORG_ADMIN'));
-      assert.deepEqual(result.roles, [...result.roles].sort((a, b) => a.localeCompare(b)));
+      assert.deepEqual(
+        result.roles,
+        [...result.roles].sort((a, b) => a.localeCompare(b)),
+      );
       assert.ok(result.permissions.includes(PILOT));
       assert.deepEqual(
         result.permissions,
@@ -283,4 +292,3 @@ describe('C2.2-S1 customer permission resolution (postgres)', () => {
     });
   });
 });
-

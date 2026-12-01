@@ -1,8 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import type {
-  OrganizationBrandingView,
-  OrganizationCurrentProfile,
-} from '@dcmp/shared-types';
+import type { OrganizationBrandingView, OrganizationCurrentProfile } from '@dcmp/shared-types';
 
 export class OrganizationCurrentProfileDto implements OrganizationCurrentProfile {
   @ApiProperty({ format: 'uuid' })

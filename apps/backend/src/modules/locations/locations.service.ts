@@ -8,11 +8,7 @@ import {
   type ListOrgStructureQuery,
   type PatchLocationInput,
 } from '@dcmp/validation-schemas';
-import type {
-  LocationListResponse,
-  LocationView,
-  SoftDeleteAck,
-} from '@dcmp/shared-types';
+import type { LocationListResponse, LocationView, SoftDeleteAck } from '@dcmp/shared-types';
 import {
   TenantTransactionService,
   type TrustedTenantContext,
@@ -48,10 +44,7 @@ export class LocationsService {
     @Inject(AuthAuditService) private readonly audit: AuthAuditService,
   ) {}
 
-  async list(
-    tenant: TrustedTenantContext,
-    query: unknown,
-  ): Promise<LocationListResponse> {
+  async list(tenant: TrustedTenantContext, query: unknown): Promise<LocationListResponse> {
     assertTrustedTenantContext(tenant);
     const parsed = this.parseListQuery(query);
 
@@ -65,10 +58,7 @@ export class LocationsService {
         const [rows, total] = await Promise.all([
           tx.locations.findMany({
             where,
-            orderBy: [
-              { [sortField]: parsed.sortOrder },
-              { id: 'asc' },
-            ],
+            orderBy: [{ [sortField]: parsed.sortOrder }, { id: 'asc' }],
             skip: (parsed.page - 1) * parsed.pageSize,
             take: parsed.pageSize,
             select: {
@@ -193,10 +183,7 @@ export class LocationsService {
     }
   }
 
-  async softDelete(
-    tenant: TrustedTenantContext,
-    locationId: string,
-  ): Promise<SoftDeleteAck> {
+  async softDelete(tenant: TrustedTenantContext, locationId: string): Promise<SoftDeleteAck> {
     assertTrustedTenantContext(tenant);
     this.assertUuid(locationId, 'locationId');
 
@@ -311,14 +298,8 @@ export class LocationsService {
   }
 
   private assertUuid(value: string, field: string): void {
-    if (
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-        value,
-      )
-    ) {
-      throw LocationsErrors.validation(`Invalid ${field}`, [
-        { field, issue: 'Must be a UUID' },
-      ]);
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) {
+      throw LocationsErrors.validation(`Invalid ${field}`, [{ field, issue: 'Must be a UUID' }]);
     }
   }
 
@@ -360,10 +341,7 @@ export class LocationsService {
     if (err instanceof LocationsHttpException) {
       throw err;
     }
-    if (
-      err instanceof Prisma.PrismaClientKnownRequestError &&
-      err.code === 'P2002'
-    ) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
       throw LocationsErrors.conflict();
     }
     this.logger.error(

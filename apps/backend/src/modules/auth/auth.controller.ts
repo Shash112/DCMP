@@ -153,8 +153,7 @@ export class AuthController {
   @Get('me')
   @UseGuards(DpopBoundAuthGuard)
   @ApiOperation({
-    summary:
-      'Current subject with assigned roles and effective customer permissions (C2.2-S4)',
+    summary: 'Current subject with assigned roles and effective customer permissions (C2.2-S4)',
     description:
       'Authn-only (DPoP). Roles/permissions resolve from PostgreSQL user_roles graph. ' +
       'Requires Prisma runtime; returns 503 when resolution is unavailable.',

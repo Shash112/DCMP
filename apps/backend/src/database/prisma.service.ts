@@ -1,14 +1,6 @@
-import {
-  Injectable,
-  Logger,
-  OnModuleDestroy,
-  OnModuleInit,
-} from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaClient } from '@dcmp/database';
-import {
-  assertDirectDcmpAppDatabaseUrl,
-  databaseUrlLogSummary,
-} from './database-url';
+import { assertDirectDcmpAppDatabaseUrl, databaseUrlLogSummary } from './database-url';
 
 /**
  * Nest-managed Prisma Client for the full-schema runtime path.
@@ -28,9 +20,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   constructor() {
     const url = process.env.DATABASE_URL;
     if (!url) {
-      throw new Error(
-        'DATABASE_URL is required for PrismaService (direct dcmp_app connection)',
-      );
+      throw new Error('DATABASE_URL is required for PrismaService (direct dcmp_app connection)');
     }
     const info = assertDirectDcmpAppDatabaseUrl(url);
     super({
