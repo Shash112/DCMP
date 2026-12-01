@@ -20,6 +20,7 @@ import {
 import { Test } from '@nestjs/testing';
 import { Reflector } from '@nestjs/core';
 import { ERROR_CODES, HTTP_HEADERS } from '@dcmp/api-contracts';
+import { Prisma } from '@dcmp/database';
 import { PrismaService } from '../../../database/prisma.service';
 import { TenantTransactionService } from '../../../database/tenant-context/tenant-transaction.service';
 import { ResponseTransformInterceptor } from '../../../common/interceptors/response.interceptor';
@@ -548,13 +549,18 @@ describe('Organizations controller (postgres integration)', () => {
             where: { organization_id: ORG_B },
             select: { settings: true },
           });
-          const root =
-            existing?.settings && typeof existing.settings === 'object'
-              ? { ...(existing.settings as Record<string, unknown>) }
+          const priorSettings =
+            existing?.settings !== null &&
+            typeof existing?.settings === 'object' &&
+            !Array.isArray(existing.settings)
+              ? existing.settings
               : {};
-          root.branding = {
-            primaryColor: '#B0B0B0',
-            supportEmail: 'org-b@example.test',
+          const root: Prisma.InputJsonObject = {
+            ...priorSettings,
+            branding: {
+              primaryColor: '#B0B0B0',
+              supportEmail: 'org-b@example.test',
+            },
           };
           if (existing) {
             await tx.organization_settings.update({
