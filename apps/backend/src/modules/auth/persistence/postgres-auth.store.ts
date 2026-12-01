@@ -2,7 +2,9 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PoolClient } from 'pg';
 import {
   AuthStore,
+  ConsumePasswordRecoveryResult,
   IdempotencyRecord,
+  StoredPasswordRecoveryToken,
   StoredSession,
   StoredToken,
   StoredUser,
@@ -349,6 +351,70 @@ export class PostgresAuthStore implements AuthStore {
         organizationId,
         sessionId,
       ]);
+    });
+  }
+
+  async createPasswordRecoveryToken(input: {
+    organizationId: string;
+    userId: string;
+    tokenHash: string;
+    expiresAt: Date;
+  }): Promise<StoredPasswordRecoveryToken> {
+    return this.pg.withAppClient(async (client) => {
+      const { rows } = await client.query(
+        `SELECT dcmp_security.create_password_recovery_token($1, $2, $3, $4) AS id`,
+        [input.organizationId, input.userId, input.tokenHash, input.expiresAt],
+      );
+      const id = String(rows[0]?.id);
+      return {
+        id,
+        organizationId: input.organizationId,
+        userId: input.userId,
+        tokenHash: input.tokenHash,
+        expiresAt: input.expiresAt,
+        createdAt: new Date(),
+      };
+    });
+  }
+
+  async findPasswordRecoveryByHash(tokenHash: string): Promise<StoredPasswordRecoveryToken | null> {
+    return this.pg.withAppClient(async (client) => {
+      // Hash is globally unique; DEFINER create/consume are primary paths.
+      // Direct select requires tenant GUC — use a narrow query after hash match via function result shape.
+      const { rows } = await client.query(
+        `SELECT id, organization_id, user_id, token_hash, expires_at, consumed_at, superseded_at, created_at
+           FROM public.password_recovery_tokens
+          WHERE token_hash = $1
+          LIMIT 1`,
+        [tokenHash],
+      );
+      // Under FORCE RLS without GUC this returns 0 rows for dcmp_app — inspection only when GUC set.
+      const row = rows[0] as Record<string, unknown> | undefined;
+      if (!row) return null;
+      return {
+        id: String(row.id),
+        organizationId: String(row.organization_id),
+        userId: String(row.user_id),
+        tokenHash: String(row.token_hash).trim(),
+        expiresAt: asDate(row.expires_at),
+        consumedAt: row.consumed_at ? asDate(row.consumed_at) : undefined,
+        supersededAt: row.superseded_at ? asDate(row.superseded_at) : undefined,
+        createdAt: asDate(row.created_at),
+      };
+    });
+  }
+
+  async consumePasswordRecoveryAndReset(input: {
+    tokenHash: string;
+    newPasswordHash: string;
+  }): Promise<ConsumePasswordRecoveryResult> {
+    return this.pg.withAppClient(async (client) => {
+      const { rows } = await client.query(
+        `SELECT dcmp_security.consume_password_recovery_and_reset($1, $2) AS result`,
+        [input.tokenHash, input.newPasswordHash],
+      );
+      const result = String(rows[0]?.result || 'INVALID') as ConsumePasswordRecoveryResult;
+      return result;
     });
   }
 }

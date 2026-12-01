@@ -1,4 +1,4 @@
-import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'crypto';
+import { createHash, randomBytes } from 'crypto';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { decodeProtectedHeader, importJWK, SignJWT, jwtVerify, type JWK } from 'jose';
@@ -9,6 +9,7 @@ import {
   ACCESS_TOKEN_SIGNING_KEY_PROVIDER,
   AccessTokenSigningKeyProvider,
 } from './crypto/access-token-key.provider';
+import { hashPassword, verifyPassword } from './crypto/password-hasher';
 import { RefreshResponseCipher } from './crypto/refresh-response-cipher';
 import { fingerprintRetryKey, buildRetryKeyCanonical } from './crypto/retry-key';
 import { validateDpopProof, ValidatedDpopProof } from './dpop/dpop.validator';
@@ -72,7 +73,7 @@ export class AuthService {
       id: input.userId || crypto.randomUUID(),
       organizationId: input.organizationId,
       email: input.email,
-      passwordHash: this.hashPassword(input.password),
+      passwordHash: hashPassword(input.password),
       displayName: input.displayName || 'Test User',
       isActive: true,
       roles: ['inspector'],
@@ -94,7 +95,7 @@ export class AuthService {
       throw AuthErrors.loginOrganizationRequired();
     }
     const user = lookup.status === 'found' ? lookup.user : null;
-    if (!user || !user.isActive || !this.verifyPassword(dto.password, user.passwordHash)) {
+    if (!user || !user.isActive || !verifyPassword(dto.password, user.passwordHash)) {
       this.audit.record({
         category: 'AUTH_FAILURE',
         severity: 'MEDIUM',
@@ -763,23 +764,6 @@ export class AuthService {
 
   private hashRefresh(raw: string): string {
     return createHash('sha256').update(`${this.refreshPepper}:${raw}`, 'utf8').digest('hex');
-  }
-
-  private hashPassword(password: string): string {
-    const salt = randomBytes(16).toString('hex');
-    const hash = scryptSync(password, salt, 32).toString('hex');
-    return `scrypt$${salt}$${hash}`;
-  }
-
-  private verifyPassword(password: string, stored: string): boolean {
-    const [algo, salt, hash] = stored.split('$');
-    if (algo !== 'scrypt' || !salt || !hash) return false;
-    const next = scryptSync(password, salt, 32).toString('hex');
-    try {
-      return timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(next, 'hex'));
-    } catch {
-      return false;
-    }
   }
 
   private toAuthUser(user: {

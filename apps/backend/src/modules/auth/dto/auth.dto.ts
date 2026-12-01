@@ -37,3 +37,27 @@ export class RevokeSessionDto {
   @IsUUID()
   organizationId!: string;
 }
+
+export class ForgotPasswordDto {
+  @IsEmail()
+  email!: string;
+
+  /**
+   * Optional organization lookup hint for org-scoped identity.
+   * Never treated as authorization for unauthenticated callers.
+   */
+  @IsOptional()
+  @IsUUID()
+  organizationId?: string;
+}
+
+export class ResetPasswordDto {
+  @IsString()
+  @MinLength(16)
+  token!: string;
+
+  /** OpenAPI ResetPasswordRequest minLength: 12 */
+  @IsString()
+  @MinLength(12)
+  newPassword!: string;
+}

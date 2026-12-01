@@ -73,4 +73,10 @@ export const AuthErrors = {
     new AuthHttpException(ERROR_CODES.ACCESS_TOKEN_INVALID, message, HttpStatus.UNAUTHORIZED),
   supportDenied: (message = 'Support session denied') =>
     new AuthHttpException(ERROR_CODES.UNAUTHENTICATED, message, HttpStatus.UNAUTHORIZED),
+  rateLimited: (message = 'Too many requests; try again later') =>
+    new AuthHttpException(ERROR_CODES.RATE_LIMITED, message, HttpStatus.TOO_MANY_REQUESTS),
+  passwordResetInvalid: (message = 'Password reset token is invalid or expired') =>
+    new AuthHttpException(ERROR_CODES.UNAUTHENTICATED, message, HttpStatus.UNAUTHORIZED),
+  passwordPolicy: (message = 'Password does not meet policy requirements') =>
+    new AuthHttpException(ERROR_CODES.VALIDATION_ERROR, message, HttpStatus.UNPROCESSABLE_ENTITY),
 };

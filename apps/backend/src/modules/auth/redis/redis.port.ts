@@ -13,6 +13,11 @@ export interface AuthRedisPort {
   set(key: string, value: string, ttlSeconds: number): Promise<void>;
   /** SET key value EX ttl NX — returns true if set, false if exists */
   setNx(key: string, value: string, ttlSeconds: number): Promise<boolean>;
+  /**
+   * Increment counter; set TTL only when the key is first created.
+   * Returns the value after increment.
+   */
+  incr(key: string, ttlSeconds: number): Promise<number>;
   del(key: string): Promise<void>;
   /** Force outage for failure-injection tests */
   setAvailable?(available: boolean): void;

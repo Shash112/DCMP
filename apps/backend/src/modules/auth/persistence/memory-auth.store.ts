@@ -1,7 +1,10 @@
+import { randomUUID } from 'crypto';
 import { Injectable } from '@nestjs/common';
 import {
   AuthStore,
+  ConsumePasswordRecoveryResult,
   IdempotencyRecord,
+  StoredPasswordRecoveryToken,
   StoredSession,
   StoredToken,
   StoredUser,
@@ -18,6 +21,7 @@ export class MemoryAuthStore implements AuthStore {
   tokensByHash = new Map<string, StoredToken>();
   tokensById = new Map<string, StoredToken>();
   idempotency = new Map<string, IdempotencyRecord>();
+  recoveryByHash = new Map<string, StoredPasswordRecoveryToken>();
   private locks = new Map<string, Promise<void>>();
 
   private key(org: string, sid: string): string {
@@ -164,5 +168,115 @@ export class MemoryAuthStore implements AuthStore {
         this.idempotency.set(k, v);
       }
     }
+  }
+
+  async createPasswordRecoveryToken(input: {
+    organizationId: string;
+    userId: string;
+    tokenHash: string;
+    expiresAt: Date;
+  }): Promise<StoredPasswordRecoveryToken> {
+    const lockKey = `recovery:${input.organizationId}:${input.userId}`;
+    return this.withLock(lockKey, async () => {
+      const now = new Date();
+      for (const row of this.recoveryByHash.values()) {
+        if (
+          row.organizationId === input.organizationId &&
+          row.userId === input.userId &&
+          !row.consumedAt &&
+          !row.supersededAt
+        ) {
+          row.supersededAt = now;
+        }
+      }
+      const created: StoredPasswordRecoveryToken = {
+        id: randomUUID(),
+        organizationId: input.organizationId,
+        userId: input.userId,
+        tokenHash: input.tokenHash,
+        expiresAt: input.expiresAt,
+        createdAt: now,
+      };
+      this.recoveryByHash.set(input.tokenHash, created);
+      return { ...created };
+    });
+  }
+
+  async findPasswordRecoveryByHash(tokenHash: string): Promise<StoredPasswordRecoveryToken | null> {
+    const row = this.recoveryByHash.get(tokenHash);
+    return row ? { ...row } : null;
+  }
+
+  async listOutstandingPasswordRecoveryTokens(
+    organizationId: string,
+    userId: string,
+  ): Promise<StoredPasswordRecoveryToken[]> {
+    return [...this.recoveryByHash.values()].filter(
+      (r) =>
+        r.organizationId === organizationId &&
+        r.userId === userId &&
+        !r.consumedAt &&
+        !r.supersededAt,
+    );
+  }
+
+  async consumePasswordRecoveryAndReset(input: {
+    tokenHash: string;
+    newPasswordHash: string;
+  }): Promise<ConsumePasswordRecoveryResult> {
+    const probe = this.recoveryByHash.get(input.tokenHash);
+    const lockKey = probe
+      ? `recovery:${probe.organizationId}:${probe.userId}`
+      : `recovery:hash:${input.tokenHash}`;
+    return this.withLock(lockKey, async () => {
+      const row = this.recoveryByHash.get(input.tokenHash);
+      if (!row) return 'INVALID';
+      if (row.consumedAt) return 'CONSUMED';
+      if (row.supersededAt) return 'SUPERSEDED';
+      if (row.expiresAt.getTime() <= Date.now()) return 'EXPIRED';
+
+      const user = this.users.find(
+        (u) => u.id === row.userId && u.organizationId === row.organizationId,
+      );
+      if (!user || !user.isActive) return 'INVALID';
+
+      user.passwordHash = input.newPasswordHash;
+      row.consumedAt = new Date();
+
+      for (const other of this.recoveryByHash.values()) {
+        if (
+          other.organizationId === row.organizationId &&
+          other.userId === row.userId &&
+          other.id !== row.id &&
+          !other.consumedAt &&
+          !other.supersededAt
+        ) {
+          other.supersededAt = new Date();
+        }
+      }
+
+      for (const session of this.sessions.values()) {
+        if (
+          session.organizationId === row.organizationId &&
+          session.userId === row.userId &&
+          session.isActive
+        ) {
+          session.isActive = false;
+          session.revokedAt = new Date();
+          await this.invalidateIdempotency(session.organizationId, session.id);
+          for (const token of this.tokensByHash.values()) {
+            if (
+              token.organizationId === session.organizationId &&
+              token.sessionId === session.id &&
+              !token.revokedAt
+            ) {
+              token.revokedAt = new Date();
+            }
+          }
+        }
+      }
+
+      return 'OK';
+    });
   }
 }

@@ -50,6 +50,19 @@ export class MemoryRedisAdapter implements AuthRedisPort {
     return true;
   }
 
+  async incr(key: string, ttlSeconds: number): Promise<number> {
+    this.assertUp();
+    this.purge(key);
+    const existing = this.store.get(key);
+    if (!existing) {
+      this.store.set(key, { value: '1', expiresAt: Date.now() + ttlSeconds * 1000 });
+      return 1;
+    }
+    const next = (parseInt(existing.value, 10) || 0) + 1;
+    this.store.set(key, { value: String(next), expiresAt: existing.expiresAt });
+    return next;
+  }
+
   async del(key: string): Promise<void> {
     this.assertUp();
     this.store.delete(key);

@@ -52,6 +52,24 @@ export interface IdempotencyRecord {
 export type LoginLookupResult =
   { status: 'found'; user: StoredUser } | { status: 'none' } | { status: 'ambiguous' };
 
+export interface StoredPasswordRecoveryToken {
+  id: string;
+  organizationId: string;
+  userId: string;
+  tokenHash: string;
+  expiresAt: Date;
+  consumedAt?: Date;
+  supersededAt?: Date;
+  createdAt: Date;
+}
+
+export type ConsumePasswordRecoveryResult =
+  | 'OK'
+  | 'INVALID'
+  | 'EXPIRED'
+  | 'CONSUMED'
+  | 'SUPERSEDED';
+
 export interface AuthStore {
   /** Organization-aware login lookup — never silently picks among multi-org emails. */
   findUserForLogin(email: string, organizationId?: string): Promise<LoginLookupResult>;
@@ -77,4 +95,26 @@ export interface AuthStore {
   ): Promise<IdempotencyRecord | null>;
   revokeSession(organizationId: string, sessionId: string): Promise<void>;
   invalidateIdempotency(organizationId: string, sessionId: string): Promise<void>;
+  /** Create recovery token hash row; supersede prior outstanding tokens for the user. */
+  createPasswordRecoveryToken(input: {
+    organizationId: string;
+    userId: string;
+    tokenHash: string;
+    expiresAt: Date;
+  }): Promise<StoredPasswordRecoveryToken>;
+  /** Inspect token by hash (does not consume). */
+  findPasswordRecoveryByHash(tokenHash: string): Promise<StoredPasswordRecoveryToken | null>;
+  /**
+   * Atomically consume recovery token, set password hash, revoke all user sessions
+   * and outstanding refresh tokens / idempotency for that user.
+   */
+  consumePasswordRecoveryAndReset(input: {
+    tokenHash: string;
+    newPasswordHash: string;
+  }): Promise<ConsumePasswordRecoveryResult>;
+  /** Test/inspection helper — list outstanding recovery rows for a user. */
+  listOutstandingPasswordRecoveryTokens?(
+    organizationId: string,
+    userId: string,
+  ): Promise<StoredPasswordRecoveryToken[]>;
 }

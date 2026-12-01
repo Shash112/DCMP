@@ -96,6 +96,19 @@ export class RealRedisAdapter implements AuthRedisPort, OnModuleDestroy {
     }
   }
 
+  async incr(key: string, ttlSeconds: number): Promise<number> {
+    this.assertUp();
+    try {
+      const count = await this.client.incr(key);
+      if (count === 1) {
+        await this.client.expire(key, ttlSeconds);
+      }
+      return count;
+    } catch {
+      throw new Error('REDIS_UNAVAILABLE');
+    }
+  }
+
   async del(key: string): Promise<void> {
     this.assertUp();
     try {
