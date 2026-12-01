@@ -29,8 +29,7 @@ export const API_ROUTES = {
     DEPARTMENT: (departmentId: string) => `${API_BASE_PATH}/departments/${departmentId}`,
     DOMAINS: `${API_BASE_PATH}/domains`,
     DOMAIN: (domainId: string) => `${API_BASE_PATH}/domains/${domainId}`,
-    DOMAIN_VERIFICATION: (domainId: string) =>
-      `${API_BASE_PATH}/domains/${domainId}/verification`,
+    DOMAIN_VERIFICATION: (domainId: string) => `${API_BASE_PATH}/domains/${domainId}/verification`,
     DOMAIN_VERIFICATION_CONFIRM: (domainId: string) =>
       `${API_BASE_PATH}/domains/${domainId}/verification/confirm`,
     DOMAIN_PRIMARY: (domainId: string) => `${API_BASE_PATH}/domains/${domainId}/primary`,

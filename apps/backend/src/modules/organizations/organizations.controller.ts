@@ -29,9 +29,7 @@ import { OrganizationsService } from './organizations.service';
 @ApiBearerAuth()
 @Controller('organizations')
 export class OrganizationsController {
-  constructor(
-    @Inject(OrganizationsService) private readonly organizations: OrganizationsService,
-  ) {}
+  constructor(@Inject(OrganizationsService) private readonly organizations: OrganizationsService) {}
 
   @Get('current')
   @UseGuards(DpopBoundAuthGuard, PermissionsGuard)

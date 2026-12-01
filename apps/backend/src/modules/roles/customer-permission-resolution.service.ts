@@ -136,9 +136,7 @@ export class CustomerPermissionResolutionService {
    * Existing S1/S2/S3 API — preserved. Delegates to the single-transaction S4 loader
    * so permission semantics stay identical without a second DB transaction.
    */
-  async resolveEffectivePermissionKeys(
-    input: ResolveCustomerPermissionsInput,
-  ): Promise<string[]> {
+  async resolveEffectivePermissionKeys(input: ResolveCustomerPermissionsInput): Promise<string[]> {
     const { permissions } = await this.resolveAssignedRolesAndEffectivePermissions(input);
     return permissions;
   }

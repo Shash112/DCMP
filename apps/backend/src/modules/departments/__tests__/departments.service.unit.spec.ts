@@ -76,15 +76,21 @@ describe('DepartmentsService (unit)', () => {
       { run: mock.fn() } as unknown as TenantTransactionService,
       new AuthAuditService(),
     );
-    await assert.rejects(() => svc.list(tenant(), { pageSize: 101 }), (err: unknown) => {
-      assert.ok(err instanceof DepartmentsHttpException);
-      assert.equal(err.getStatus(), 400);
-      return true;
-    });
-    await assert.rejects(() => svc.list(tenant(), { search: 'x' }), (err: unknown) => {
-      assert.ok(err instanceof DepartmentsHttpException);
-      return true;
-    });
+    await assert.rejects(
+      () => svc.list(tenant(), { pageSize: 101 }),
+      (err: unknown) => {
+        assert.ok(err instanceof DepartmentsHttpException);
+        assert.equal(err.getStatus(), 400);
+        return true;
+      },
+    );
+    await assert.rejects(
+      () => svc.list(tenant(), { search: 'x' }),
+      (err: unknown) => {
+        assert.ok(err instanceof DepartmentsHttpException);
+        return true;
+      },
+    );
   });
 
   it('list uses allowlisted sort then id ASC tie-breaker', async () => {
@@ -112,10 +118,7 @@ describe('DepartmentsService (unit)', () => {
       fn({ departments: { findFirst, create } }),
     );
     const audit = new AuthAuditService();
-    const svc = new DepartmentsService(
-      { run } as unknown as TenantTransactionService,
-      audit,
-    );
+    const svc = new DepartmentsService({ run } as unknown as TenantTransactionService, audit);
     const result = await svc.create(tenant(), {
       code: 'ENG',
       name: 'Engineering',
@@ -228,10 +231,7 @@ describe('DepartmentsService (unit)', () => {
       fn({ departments: { findFirst, update } }),
     );
     const audit = new AuthAuditService();
-    const svc = new DepartmentsService(
-      { run } as unknown as TenantTransactionService,
-      audit,
-    );
+    const svc = new DepartmentsService({ run } as unknown as TenantTransactionService, audit);
     const result = await svc.patch(tenant(), DEPT_ID, { name: 'Renamed' });
     assert.equal(result.name, 'Renamed');
     assert.ok(audit.events.some((e) => e.category === 'DEPARTMENT_UPDATE'));
@@ -313,10 +313,7 @@ describe('DepartmentsService (unit)', () => {
       }),
     );
     const audit = new AuthAuditService();
-    const svc = new DepartmentsService(
-      { run } as unknown as TenantTransactionService,
-      audit,
-    );
+    const svc = new DepartmentsService({ run } as unknown as TenantTransactionService, audit);
     const ack = await svc.softDelete(tenant(), DEPT_ID);
     assert.equal(ack.id, DEPT_ID);
     assert.ok(audit.events.some((e) => e.category === 'DEPARTMENT_DELETE'));

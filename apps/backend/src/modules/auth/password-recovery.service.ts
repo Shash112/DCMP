@@ -160,8 +160,6 @@ export class PasswordRecoveryService {
   }
 
   private hashRecoveryToken(raw: string): string {
-    return createHash('sha256')
-      .update(`${this.recoveryPepper}:${raw}`, 'utf8')
-      .digest('hex');
+    return createHash('sha256').update(`${this.recoveryPepper}:${raw}`, 'utf8').digest('hex');
   }
 }

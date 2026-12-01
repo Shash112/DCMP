@@ -2,11 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { AUTH_REDIS, AuthRedisPort } from '../redis/redis.port';
 import { AuthErrors } from '../errors/auth.errors';
 
-export type RateLimitBucket =
-  | 'forgot_ip'
-  | 'forgot_identity'
-  | 'reset_ip'
-  | 'reset_token';
+export type RateLimitBucket = 'forgot_ip' | 'forgot_identity' | 'reset_ip' | 'reset_token';
 
 /**
  * Password-recovery abuse controls via Redis.

@@ -21,7 +21,10 @@ export function verifyPassword(password: string, stored: string): boolean {
 /** OpenAPI ResetPasswordRequest minLength: 12 (stricter than login min 8). */
 export const RESET_PASSWORD_MIN_LENGTH = 12;
 
-export function assertPasswordPolicy(password: string, minLength = RESET_PASSWORD_MIN_LENGTH): void {
+export function assertPasswordPolicy(
+  password: string,
+  minLength = RESET_PASSWORD_MIN_LENGTH,
+): void {
   if (typeof password !== 'string' || password.length < minLength) {
     throw new Error(`PASSWORD_TOO_SHORT:${minLength}`);
   }

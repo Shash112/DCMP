@@ -95,7 +95,10 @@ test('TestCapturePasswordRecoveryNotifier constructor refuses non-test NODE_ENV'
   try {
     for (const nodeEnv of ['production', 'staging', 'development', 'qa', '']) {
       process.env.NODE_ENV = nodeEnv;
-      assert.throws(() => new TestCapturePasswordRecoveryNotifier(), /forbidden outside NODE_ENV=test/);
+      assert.throws(
+        () => new TestCapturePasswordRecoveryNotifier(),
+        /forbidden outside NODE_ENV=test/,
+      );
     }
   } finally {
     process.env.NODE_ENV = prior;
@@ -127,8 +130,7 @@ test('resolvePasswordRecoveryPepper: does not fall back to JWT_REFRESH_SECRET', 
 
 test('resolvePasswordRecoveryPepper: production/staging/undefined/unknown fail closed without explicit pepper', () => {
   for (const nodeEnv of ['production', 'staging', undefined, 'qa', '']) {
-    const env: NodeJS.ProcessEnv =
-      nodeEnv === undefined ? {} : { NODE_ENV: nodeEnv || undefined };
+    const env: NodeJS.ProcessEnv = nodeEnv === undefined ? {} : { NODE_ENV: nodeEnv || undefined };
     if (nodeEnv === '') delete env.NODE_ENV;
     assert.throws(
       () => resolvePasswordRecoveryPepper({ env }),

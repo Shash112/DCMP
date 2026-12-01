@@ -75,10 +75,7 @@ describe('Organizations controller (HTTP unit / mocked)', () => {
 
   before(async () => {
     process.env.NODE_ENV = 'test';
-    permissionKeys = [
-      PermissionKey.CUSTOMER_SETTINGS_READ,
-      PermissionKey.CUSTOMER_SETTINGS_UPDATE,
-    ];
+    permissionKeys = [PermissionKey.CUSTOMER_SETTINGS_READ, PermissionKey.CUSTOMER_SETTINGS_UPDATE];
     audit = new AuthAuditService();
 
     const resolver = {

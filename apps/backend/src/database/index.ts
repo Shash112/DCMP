@@ -19,4 +19,3 @@ export {
   parseDatabaseUrl,
   databaseUrlLogSummary,
 } from './database-url';
-

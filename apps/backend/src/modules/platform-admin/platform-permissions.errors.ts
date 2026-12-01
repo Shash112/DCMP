@@ -2,10 +2,7 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 import { ERROR_CODES } from '@dcmp/api-contracts';
 
 export type PlatformPermissionsGuardErrorCode =
-  | 'INVALID_PRINCIPAL'
-  | 'MISSING_METADATA'
-  | 'INVALID_METADATA'
-  | 'PERMISSION_DENIED';
+  'INVALID_PRINCIPAL' | 'MISSING_METADATA' | 'INVALID_METADATA' | 'PERMISSION_DENIED';
 
 /**
  * Controlled authorization failures for PlatformPermissionsGuard (C2.2-S5-B).

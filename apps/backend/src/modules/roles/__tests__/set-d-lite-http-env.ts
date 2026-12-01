@@ -26,16 +26,12 @@ process.env.DATABASE_URL = process.env.DCMP_D_LITE_DATABASE_URL || APPROVED_PRIS
 
 const authDb = process.env.DCMP_VALIDATION_PGDATABASE || '';
 if (authDb !== 'dcmp_validation') {
-  throw new Error(
-    `D-lite env refused: auth database must be dcmp_validation (got '${authDb}')`,
-  );
+  throw new Error(`D-lite env refused: auth database must be dcmp_validation (got '${authDb}')`);
 }
 
 const dLitePrismaUrl = process.env.DATABASE_URL || '';
 if (!dLitePrismaUrl.includes('dcmp_app') || !dLitePrismaUrl.includes('dcmp_c2_rbac')) {
-  throw new Error(
-    'D-lite env refused: DATABASE_URL must use dcmp_app and dcmp_c2_rbac',
-  );
+  throw new Error('D-lite env refused: DATABASE_URL must use dcmp_app and dcmp_c2_rbac');
 }
 if (
   /dcmp_full_schema_b2|dcmp_full_schema_validation|dcmp_b5_tenant_isolation|dcmp_c11_password_recovery|dcmp_ci_placeholder/.test(
@@ -45,9 +41,7 @@ if (
   throw new Error('D-lite env refused: protected or placeholder database in DATABASE_URL');
 }
 if (dLitePrismaUrl.includes('dcmp_validation')) {
-  throw new Error(
-    'D-lite env refused: Prisma DATABASE_URL must not point at dcmp_validation',
-  );
+  throw new Error('D-lite env refused: Prisma DATABASE_URL must not point at dcmp_validation');
 }
 if (process.env.DCMP_PRISMA_RUNTIME !== 'true') {
   throw new Error('D-lite env refused: DCMP_PRISMA_RUNTIME must be true');

@@ -81,9 +81,8 @@ describe('B5 two-tenant isolation', () => {
   it('C2: malformed / untrusted tenant context rejected before SQL', async () => {
     await assert.rejects(
       () =>
-        tenants.run(
-          { organizationId: 'not-a-uuid', source: 'test_harness' },
-          async (tx) => tx.locations.findMany(),
+        tenants.run({ organizationId: 'not-a-uuid', source: 'test_harness' }, async (tx) =>
+          tx.locations.findMany(),
         ),
       /UUID/,
     );

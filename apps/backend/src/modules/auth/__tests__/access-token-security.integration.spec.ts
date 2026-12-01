@@ -184,10 +184,7 @@ describe('Phase 2.1.17 Access-token security (PostgreSQL)', () => {
     // Authn passed the DPoP guard. Handler may then:
     // 200 = Prisma enrichment succeeded; 503 = resolution unavailable; 403 = membership fail in Prisma DB
     // (auth-store seed users are not C2 graph fixtures). Must not be 401.
-    assert.ok(
-      me.status === 200 || me.status === 403 || me.status === 503,
-      JSON.stringify(me.json),
-    );
+    assert.ok(me.status === 200 || me.status === 403 || me.status === 503, JSON.stringify(me.json));
     assert.notEqual(me.status, 401);
   });
 

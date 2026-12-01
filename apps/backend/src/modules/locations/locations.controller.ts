@@ -31,11 +31,7 @@ import { PermissionsGuard } from '../../common/guards/permissions.guard';
 import type { TenantRequest } from '../../common/middleware/tenant.middleware';
 import { trustedTenantFromVerifiedAuth } from '../../database/tenant-context/trusted-tenant-from-auth';
 import { DpopBoundAuthGuard } from '../auth/guards/dpop-bound-auth.guard';
-import {
-  LocationListResponseDto,
-  LocationViewDto,
-  SoftDeleteAckDto,
-} from './dto/location.dto';
+import { LocationListResponseDto, LocationViewDto, SoftDeleteAckDto } from './dto/location.dto';
 import { LocationsService } from './locations.service';
 
 /**
@@ -46,9 +42,7 @@ import { LocationsService } from './locations.service';
 @ApiBearerAuth()
 @Controller('locations')
 export class LocationsController {
-  constructor(
-    @Inject(LocationsService) private readonly locations: LocationsService,
-  ) {}
+  constructor(@Inject(LocationsService) private readonly locations: LocationsService) {}
 
   @Get()
   @UseGuards(DpopBoundAuthGuard, PermissionsGuard)
@@ -106,10 +100,7 @@ export class LocationsController {
   @ApiConflictResponse({ description: 'Duplicate location code' })
   @ApiUnauthorizedResponse({ description: 'Missing or invalid authentication' })
   @ApiForbiddenResponse({ description: 'Insufficient permissions or tenant mismatch' })
-  async create(
-    @Req() req: TenantRequest,
-    @Body() body: unknown,
-  ): Promise<LocationViewDto> {
+  async create(@Req() req: TenantRequest, @Body() body: unknown): Promise<LocationViewDto> {
     const tenant = trustedTenantFromVerifiedAuth(req.verifiedAuth, {
       tenantClaim: req.tenantClaim,
     });

@@ -86,9 +86,7 @@ function makeGuard(options: {
 }
 
 /** Fresh request stub each call — never reuse; guard mutates request-local cache. */
-function authedReq(
-  extra: Partial<TenantRequest> = {},
-): Partial<TenantRequest> {
+function authedReq(extra: Partial<TenantRequest> = {}): Partial<TenantRequest> {
   return {
     verifiedAuth: {
       organizationId: ORG,
@@ -109,10 +107,7 @@ describe('PermissionsGuard (unit)', () => {
       () => guard.canActivate(makeContext({}, null)),
       (err: unknown) => err instanceof AuthHttpException && err.getStatus() === 401,
     );
-    assert.equal(
-      audit.events.filter((e) => e.category === 'AUTHZ_DENIAL').length,
-      0,
-    );
+    assert.equal(audit.events.filter((e) => e.category === 'AUTHZ_DENIAL').length, 0);
   });
 
   it('denies missing verified auth identity', async () => {
@@ -145,10 +140,7 @@ describe('PermissionsGuard (unit)', () => {
     await assert.rejects(
       () =>
         guard.canActivate(
-          makeContext(
-            authedReq({ tenantClaim: { claimedOrganizationId: OTHER_ORG } }),
-            null,
-          ),
+          makeContext(authedReq({ tenantClaim: { claimedOrganizationId: OTHER_ORG } }), null),
         ),
       (err: unknown) => err instanceof AuthHttpException && err.getStatus() === 403,
     );
@@ -274,10 +266,7 @@ describe('PermissionsGuard (unit)', () => {
         err.resolutionCode === 'DATABASE_FAILURE' &&
         err.getStatus() === 503,
     );
-    assert.equal(
-      audit.events.filter((e) => e.category === 'AUTHZ_DENIAL').length,
-      0,
-    );
+    assert.equal(audit.events.filter((e) => e.category === 'AUTHZ_DENIAL').length, 0);
   });
 
   it('ignores JWT role/permission claims on the request', async () => {

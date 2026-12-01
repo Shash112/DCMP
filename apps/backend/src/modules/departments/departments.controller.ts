@@ -46,9 +46,7 @@ import { DepartmentsService } from './departments.service';
 @ApiBearerAuth()
 @Controller('departments')
 export class DepartmentsController {
-  constructor(
-    @Inject(DepartmentsService) private readonly departments: DepartmentsService,
-  ) {}
+  constructor(@Inject(DepartmentsService) private readonly departments: DepartmentsService) {}
 
   @Get()
   @UseGuards(DpopBoundAuthGuard, PermissionsGuard)
@@ -107,10 +105,7 @@ export class DepartmentsController {
   @ApiConflictResponse({ description: 'Duplicate department code' })
   @ApiUnauthorizedResponse({ description: 'Missing or invalid authentication' })
   @ApiForbiddenResponse({ description: 'Insufficient permissions or tenant mismatch' })
-  async create(
-    @Req() req: TenantRequest,
-    @Body() body: unknown,
-  ): Promise<DepartmentViewDto> {
+  async create(@Req() req: TenantRequest, @Body() body: unknown): Promise<DepartmentViewDto> {
     const tenant = trustedTenantFromVerifiedAuth(req.verifiedAuth, {
       tenantClaim: req.tenantClaim,
     });

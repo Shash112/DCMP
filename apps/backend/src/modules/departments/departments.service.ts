@@ -8,11 +8,7 @@ import {
   type ListOrgStructureQuery,
   type PatchDepartmentInput,
 } from '@dcmp/validation-schemas';
-import type {
-  DepartmentListResponse,
-  DepartmentView,
-  SoftDeleteAck,
-} from '@dcmp/shared-types';
+import type { DepartmentListResponse, DepartmentView, SoftDeleteAck } from '@dcmp/shared-types';
 import {
   TenantTransactionService,
   type TrustedTenantContext,
@@ -43,10 +39,7 @@ type Tx = {
   };
 };
 
-const SORT_COLUMN: Record<
-  ListOrgStructureQuery['sortBy'],
-  'code' | 'name' | 'created_at'
-> = {
+const SORT_COLUMN: Record<ListOrgStructureQuery['sortBy'], 'code' | 'name' | 'created_at'> = {
   code: 'code',
   name: 'name',
   createdAt: 'created_at',
@@ -65,10 +58,7 @@ export class DepartmentsService {
     @Inject(AuthAuditService) private readonly audit: AuthAuditService,
   ) {}
 
-  async list(
-    tenant: TrustedTenantContext,
-    query: unknown,
-  ): Promise<DepartmentListResponse> {
+  async list(tenant: TrustedTenantContext, query: unknown): Promise<DepartmentListResponse> {
     assertTrustedTenantContext(tenant);
     const parsed = this.parseListQuery(query);
 
@@ -115,8 +105,7 @@ export class DepartmentsService {
 
     try {
       const result = await this.tenants.run(tenant, async (tx) => {
-        const parentId =
-          input.parentId === undefined ? null : input.parentId;
+        const parentId = input.parentId === undefined ? null : input.parentId;
         if (parentId !== null) {
           await this.assertValidParent(tx as unknown as Tx, tenant.organizationId, parentId);
         }
@@ -152,20 +141,13 @@ export class DepartmentsService {
     }
   }
 
-  async getById(
-    tenant: TrustedTenantContext,
-    departmentId: string,
-  ): Promise<DepartmentView> {
+  async getById(tenant: TrustedTenantContext, departmentId: string): Promise<DepartmentView> {
     assertTrustedTenantContext(tenant);
     this.assertUuid(departmentId, 'departmentId');
 
     try {
       return await this.tenants.run(tenant, async (tx) => {
-        const row = await this.findActive(
-          tx as unknown as Tx,
-          tenant.organizationId,
-          departmentId,
-        );
+        const row = await this.findActive(tx as unknown as Tx, tenant.organizationId, departmentId);
         if (!row) {
           throw DepartmentsErrors.notFound();
         }
@@ -245,10 +227,7 @@ export class DepartmentsService {
     }
   }
 
-  async softDelete(
-    tenant: TrustedTenantContext,
-    departmentId: string,
-  ): Promise<SoftDeleteAck> {
+  async softDelete(tenant: TrustedTenantContext, departmentId: string): Promise<SoftDeleteAck> {
     assertTrustedTenantContext(tenant);
     this.assertUuid(departmentId, 'departmentId');
 
@@ -304,10 +283,9 @@ export class DepartmentsService {
     forDepartmentId?: string,
   ): Promise<void> {
     if (forDepartmentId && parentId === forDepartmentId) {
-      throw DepartmentsErrors.validation(
-        'A department cannot be its own parent',
-        [{ field: 'parentId', issue: 'Self-parent is not allowed' }],
-      );
+      throw DepartmentsErrors.validation('A department cannot be its own parent', [
+        { field: 'parentId', issue: 'Self-parent is not allowed' },
+      ]);
     }
 
     const parent = await this.findActive(tx, organizationId, parentId);
@@ -327,10 +305,9 @@ export class DepartmentsService {
     const seen = new Set<string>();
     while (current) {
       if (current === forDepartmentId) {
-        throw DepartmentsErrors.validation(
-          'Parent relationship would create a cycle',
-          [{ field: 'parentId', issue: 'Cycle detected' }],
-        );
+        throw DepartmentsErrors.validation('Parent relationship would create a cycle', [
+          { field: 'parentId', issue: 'Cycle detected' },
+        ]);
       }
       if (seen.has(current)) {
         break;
@@ -453,14 +430,8 @@ export class DepartmentsService {
   }
 
   private assertUuid(value: string, field: string): void {
-    if (
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-        value,
-      )
-    ) {
-      throw DepartmentsErrors.validation(`Invalid ${field}`, [
-        { field, issue: 'Must be a UUID' },
-      ]);
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) {
+      throw DepartmentsErrors.validation(`Invalid ${field}`, [{ field, issue: 'Must be a UUID' }]);
     }
   }
 
@@ -503,10 +474,7 @@ export class DepartmentsService {
     if (err instanceof DepartmentsHttpException) {
       throw err;
     }
-    if (
-      err instanceof Prisma.PrismaClientKnownRequestError &&
-      err.code === 'P2002'
-    ) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
       throw DepartmentsErrors.conflict();
     }
     this.logger.error(

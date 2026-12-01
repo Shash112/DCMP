@@ -2,9 +2,7 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 import { ERROR_CODES } from '@dcmp/api-contracts';
 
 export type PermissionsGuardErrorCode =
-  | 'MISSING_METADATA'
-  | 'INVALID_METADATA'
-  | 'PERMISSION_DENIED';
+  'MISSING_METADATA' | 'INVALID_METADATA' | 'PERMISSION_DENIED';
 
 /**
  * Controlled authorization failures for PermissionsGuard (C2.2-S2).

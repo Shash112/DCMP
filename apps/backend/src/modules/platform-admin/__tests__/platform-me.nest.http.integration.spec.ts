@@ -34,9 +34,7 @@ import { CustomerPermissionResolutionService } from '../../roles/customer-permis
 import { PlatformMeController } from '../platform-me.controller';
 import { VerifiedPlatformAuthGuard } from '../guards/verified-platform-auth.guard';
 import { PlatformPermissionResolutionService } from '../platform-permission-resolution.service';
-import {
-  PlatformPermissionResolutionErrors,
-} from '../platform-permission-resolution.errors';
+import { PlatformPermissionResolutionErrors } from '../platform-permission-resolution.errors';
 import { assertVerifiedPlatformAuth } from '../assert-verified-platform-auth';
 import type {
   RequestWithPlatformAuth,
@@ -110,10 +108,7 @@ describe('GET /platform/me Nest HTTP (mocked allow-path)', () => {
     resolveEffectivePlatformPermissions = mock.fn(async () => ({
       // Sorted as S5-A resolver would return
       roles: ['PLATFORM_AUDITOR', 'PLATFORM_OPS_ADMIN'],
-      permissions: [
-        PermissionKey.PLATFORM_AUDIT_READ,
-        PermissionKey.PLATFORM_DASHBOARD_READ,
-      ],
+      permissions: [PermissionKey.PLATFORM_AUDIT_READ, PermissionKey.PLATFORM_DASHBOARD_READ],
     }));
 
     const moduleRef = await Test.createTestingModule({
@@ -126,7 +121,9 @@ describe('GET /platform/me Nest HTTP (mocked allow-path)', () => {
         {
           provide: RolesService,
           useValue: {
-            listRolesForTenant: mock.fn(async () => [{ id: 'r1', name: 'ORG_ADMIN', description: null }]),
+            listRolesForTenant: mock.fn(async () => [
+              { id: 'r1', name: 'ORG_ADMIN', description: null },
+            ]),
           },
         },
         {
@@ -178,9 +175,7 @@ describe('GET /platform/me Nest HTTP (mocked allow-path)', () => {
     headers?: Record<string, string>;
   }): Promise<{ status: number; body: Record<string, unknown> }> {
     PlatformTestHarnessAuthGuard.next =
-      opts?.platform === undefined
-        ? { adminId: ADMIN, source: 'test_harness' }
-        : opts.platform;
+      opts?.platform === undefined ? { adminId: ADMIN, source: 'test_harness' } : opts.platform;
     TestVerifiedAuthGuard.next = opts?.customer ?? null;
 
     const res = await fetch(`${baseUrl}/api/v1/platform/me`, {
@@ -215,9 +210,7 @@ describe('GET /platform/me Nest HTTP (mocked allow-path)', () => {
     assert.equal('orgId' in data, false);
     assert.equal('sid' in data, false);
     assert.equal('email' in data, false);
-    assert.ok(
-      (data.permissions as string[]).every((k) => k.startsWith('platform.')),
-    );
+    assert.ok((data.permissions as string[]).every((k) => k.startsWith('platform.')));
     assert.equal(resolveEffectivePlatformPermissions.mock.callCount(), 1);
   });
 
@@ -293,13 +286,15 @@ describe('GET /platform/me Nest HTTP (mocked allow-path)', () => {
 
   it('headers cannot override harness principal', async () => {
     resolveEffectivePlatformPermissions.mock.resetCalls();
-    resolveEffectivePlatformPermissions.mock.mockImplementation(async (input: { adminId: string }) => {
-      assert.equal(input.adminId, ADMIN);
-      return {
-        roles: ['PLATFORM_OPS_ADMIN'],
-        permissions: [PermissionKey.PLATFORM_DASHBOARD_READ],
-      };
-    });
+    resolveEffectivePlatformPermissions.mock.mockImplementation(
+      async (input: { adminId: string }) => {
+        assert.equal(input.adminId, ADMIN);
+        return {
+          roles: ['PLATFORM_OPS_ADMIN'],
+          permissions: [PermissionKey.PLATFORM_DASHBOARD_READ],
+        };
+      },
+    );
     const { status, body } = await getPlatformMe({
       platform: { adminId: ADMIN, source: 'test_harness' },
       headers: {

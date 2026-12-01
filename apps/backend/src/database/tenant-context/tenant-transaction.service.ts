@@ -2,10 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '@dcmp/database';
 import { PrismaService } from '../prisma.service';
 import type { TenantPrismaClient } from '../prisma.types';
-import {
-  assertTrustedTenantContext,
-  type TrustedTenantContext,
-} from './tenant-context.types';
+import { assertTrustedTenantContext, type TrustedTenantContext } from './tenant-context.types';
 
 export type TenantTransactionFn<T> = (tx: TenantPrismaClient) => Promise<T>;
 

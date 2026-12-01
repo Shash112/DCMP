@@ -64,9 +64,7 @@ export const PlatformPermissionResolutionErrors = {
       HttpStatus.SERVICE_UNAVAILABLE,
       ERROR_CODES.INTERNAL_SERVER_ERROR,
     ),
-  prismaRuntimeUnavailable: (
-    message = 'Platform role and permission resolution is unavailable',
-  ) =>
+  prismaRuntimeUnavailable: (message = 'Platform role and permission resolution is unavailable') =>
     new PlatformPermissionResolutionException(
       'PRISMA_RUNTIME_UNAVAILABLE',
       message,

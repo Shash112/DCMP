@@ -2,23 +2,14 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 import { ERROR_CODES } from '@dcmp/api-contracts';
 
 export class OrganizationsHttpException extends HttpException {
-  constructor(
-    code: string,
-    message: string,
-    status: HttpStatus,
-    extras?: Record<string, unknown>,
-  ) {
+  constructor(code: string, message: string, status: HttpStatus, extras?: Record<string, unknown>) {
     super({ code, message, ...extras }, status);
   }
 }
 
 export const OrganizationsErrors = {
   notFound: (message = 'Organization not found for the authenticated tenant') =>
-    new OrganizationsHttpException(
-      ERROR_CODES.RESOURCE_NOT_FOUND,
-      message,
-      HttpStatus.NOT_FOUND,
-    ),
+    new OrganizationsHttpException(ERROR_CODES.RESOURCE_NOT_FOUND, message, HttpStatus.NOT_FOUND),
   validation: (message: string, details?: Array<{ field?: string; issue: string }>) =>
     new OrganizationsHttpException(
       ERROR_CODES.VALIDATION_ERROR,

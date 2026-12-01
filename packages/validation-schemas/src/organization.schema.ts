@@ -1,8 +1,6 @@
 import { z } from 'zod';
 
-const hexColor = z
-  .string()
-  .regex(/^#[0-9A-Fa-f]{6}$/, 'Must be a valid hex color code');
+const hexColor = z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Must be a valid hex color code');
 
 /** Customer-managed branding allowlist (no customCss / arbitrary keys). */
 export const OrganizationBrandingSchema = z

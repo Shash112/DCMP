@@ -22,11 +22,7 @@ const prismaRuntimeEnabled = process.env.DCMP_PRISMA_RUNTIME === 'true';
     ? [forwardRef(() => AuthModule), forwardRef(() => AuthorizationModule)]
     : [],
   controllers: prismaRuntimeEnabled ? [RolesController] : [],
-  providers: prismaRuntimeEnabled
-    ? [CustomerPermissionResolutionService, RolesService]
-    : [],
-  exports: prismaRuntimeEnabled
-    ? [CustomerPermissionResolutionService, RolesService]
-    : [],
+  providers: prismaRuntimeEnabled ? [CustomerPermissionResolutionService, RolesService] : [],
+  exports: prismaRuntimeEnabled ? [CustomerPermissionResolutionService, RolesService] : [],
 })
 export class RolesModule {}

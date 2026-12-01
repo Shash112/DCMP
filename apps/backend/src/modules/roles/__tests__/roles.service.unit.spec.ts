@@ -10,14 +10,17 @@ import type { TenantTransactionService, TrustedTenantContext } from '../../../da
 const ORG = 'c21baaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
 function makeTenants(rows: Array<{ id: string; name: string; description: string | null }>) {
-  const findMany = mock.fn(async (args: { where?: { organization_id?: string }; orderBy?: unknown; select?: unknown }) => {
-    assert.equal(args.where?.organization_id, ORG);
-    assert.deepEqual(args.orderBy, { name: 'asc' });
-    assert.deepEqual(args.select, { id: true, name: true, description: true });
-    return rows;
-  });
-  const run = mock.fn(async (_tenant: TrustedTenantContext, fn: (tx: unknown) => Promise<unknown>) =>
-    fn({ roles: { findMany } }),
+  const findMany = mock.fn(
+    async (args: { where?: { organization_id?: string }; orderBy?: unknown; select?: unknown }) => {
+      assert.equal(args.where?.organization_id, ORG);
+      assert.deepEqual(args.orderBy, { name: 'asc' });
+      assert.deepEqual(args.select, { id: true, name: true, description: true });
+      return rows;
+    },
+  );
+  const run = mock.fn(
+    async (_tenant: TrustedTenantContext, fn: (tx: unknown) => Promise<unknown>) =>
+      fn({ roles: { findMany } }),
   );
   return {
     tenants: { run } as unknown as TenantTransactionService,
@@ -51,9 +54,7 @@ describe('RolesService (unit)', () => {
   });
 
   it('maps undefined description to null', async () => {
-    const findMany = mock.fn(async () => [
-      { id: 'r1', name: 'ORG_OWNER', description: undefined },
-    ]);
+    const findMany = mock.fn(async () => [{ id: 'r1', name: 'ORG_OWNER', description: undefined }]);
     const tenants = {
       run: async (_t: TrustedTenantContext, fn: (tx: unknown) => Promise<unknown>) =>
         fn({ roles: { findMany } }),

@@ -139,13 +139,7 @@ describe('GET /auth/me enrichment (postgres integration)', () => {
     assert.equal(status, 200);
     assert.equal(body.success, true);
     const data = body.data as Record<string, unknown>;
-    assert.deepEqual(Object.keys(data).sort(), [
-      'orgId',
-      'permissions',
-      'roles',
-      'sid',
-      'sub',
-    ]);
+    assert.deepEqual(Object.keys(data).sort(), ['orgId', 'permissions', 'roles', 'sid', 'sub']);
     assert.equal(data.sub, ADMIN_A);
     assert.equal(data.orgId, ORG_A);
     assert.equal(data.sid, 'sess-a');

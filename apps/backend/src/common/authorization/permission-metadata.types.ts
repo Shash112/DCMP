@@ -14,8 +14,7 @@ export interface RequirePermissionsMetadata {
   permissions: readonly string[];
 }
 
-export const EFFECTIVE_CUSTOMER_PERMISSIONS_REQ_KEY =
-  'dcmpEffectiveCustomerPermissions' as const;
+export const EFFECTIVE_CUSTOMER_PERMISSIONS_REQ_KEY = 'dcmpEffectiveCustomerPermissions' as const;
 
 export type TenantRequestWithEffectivePermissions = {
   [EFFECTIVE_CUSTOMER_PERMISSIONS_REQ_KEY]?: string[];
